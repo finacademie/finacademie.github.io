@@ -161,6 +161,7 @@ input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
 .lh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .sens{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--head)}
 .mt{font-weight:700;font-size:16px;color:var(--ink)}
+.ap{position:relative;margin-bottom:6px}.ap-in{font-size:15px;padding:11px 10px}.ap-list{margin-top:4px;max-height:240px;overflow-y:auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}.ap-list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 12px;font-size:14px;cursor:pointer;color:var(--ink)}.ap-list button:last-child{border-bottom:0}.ap-list button:hover,.ap-list button:active{background:var(--teal-l)}.ap-list b{color:var(--teal);margin-right:6px}
 .line select{font-size:15px;padding:11px 10px}
 .num{font-size:14px;margin-top:7px;color:var(--muted)}.num b{color:var(--head);font-size:17px}
 .corr{font-size:14px;margin-top:4px}
@@ -2030,7 +2031,7 @@ let toastT;
 function badge(id){ if(S.badges[id]) return; S.badges[id]=today(); const b=BADGES.find(x=>x.id===id); S.xp+=25; save(); toast(`Badge débloqué : ${b.n} (+25 XP)`); }
 /* ---------- Calculatrice ---------- */
 let CALC={ans:0, target:null, last:null};
-document.addEventListener('focusin', e=>{ const t=e.target; if(t.matches && t.matches('#main input') ){ CALC.target=t; calcInsBtn(); } });
+document.addEventListener('focusin', e=>{ const t=e.target; if(t.matches && t.matches('#main input:not(.ap-in)') ){ CALC.target=t; calcInsBtn(); } });
 function calcInsBtn(){ const b=$('cIns'); if(b) b.style.display = (CALC.target && document.body.contains(CALC.target) && !CALC.target.disabled) ? '' : 'none'; }
 function calcToggle(show){ const c=$('calc'), on = show===undefined ? c.style.display!=='block' : show; c.style.display=on?'block':'none'; if(on){ calcInsBtn(); } }
 function calcK(k){ const e=$('cExpr');
@@ -2437,7 +2438,34 @@ function wrapTables(root){
 function nbspNums(root){ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); const ns=[]; while(w.nextNode()) ns.push(w.currentNode);
   ns.forEach(n=>{ if(/\d \d{3}/.test(n.nodeValue) && !n.parentElement.closest('input,textarea,select,script,style')) n.nodeValue=n.nodeValue.replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0'); }); }
 function scrollHints(root){ root.querySelectorAll('.tq-wrap:not([data-h])').forEach(w=>{ if(!w.clientWidth) return; w.dataset.h=1; if(w.scrollWidth>w.clientWidth+4) w.insertAdjacentHTML('beforebegin','<p class="tl" style="margin:0;font-size:12px">↔ Fais glisser le tableau pour voir toutes les colonnes.</p>'); }); }
-function layoutFix(root){ tabularizeF(root); wrapTables(root); nbspNums(root); scrollHints(root); }
+
+/* ---------- Choix d'un compte : recherche par numéro ou par mot ---------- */
+const apNorm = t => String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let AP_LIST=null;
+function apList(){ if(!AP_LIST) AP_LIST=Object.entries(COMPTES).sort((x,y)=>x[0].localeCompare(y[0])).map(([k,v])=>({k, v, n:apNorm(k+' '+v)})); return AP_LIST; }
+function apFind(q){ q=apNorm(q).trim(); const L=apList(); if(!q) return L;
+  if(/^\d+$/.test(q)) return L.filter(a=>a.k.startsWith(q));
+  const w=q.split(/\s+/); return L.filter(a=>w.every(x=>a.n.includes(x))); }
+function acctPickers(root){
+  root.querySelectorAll('select.acct:not([data-ap])').forEach(sel=>{
+    sel.dataset.ap=1;
+    const box=document.createElement('div'); box.className='ap';
+    box.innerHTML='<input class="ap-in" type="search" autocomplete="off" enterkeyhint="search" placeholder="🔍 Rechercher : 601, banque…"><div class="ap-list" hidden></div>';
+    sel.before(box); const inp=box.firstChild, list=box.lastChild;
+    const label=()=>'';
+    const pick=k=>{ sel.value=k; inp.value=label(); list.hidden=true; sel.dispatchEvent(new Event('change')); };
+    const show=()=>{ const r=apFind(inp.value===label()?'':inp.value);
+      list.innerHTML = r.length ? r.map(a=>`<button type="button" data-k="${a.k}"><b>${a.k}</b> ${esc(a.v)}</button>`).join('') : '<p class="tl" style="margin:8px 10px">Aucun compte trouvé. Essaie un autre mot ou les premiers chiffres.</p>';
+      list.hidden=false; list.scrollTop=0; };
+    inp.addEventListener('focus',()=>{ if(inp.value) show(); });
+    inp.addEventListener('input',()=>{ if(inp.value.trim()) show(); else list.hidden=true; });
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ const b=list.querySelector('button'); if(b&&!list.hidden){ pick(b.dataset.k); inp.blur(); } e.preventDefault(); } else if(e.key==='Escape'){ list.hidden=true; } });
+    inp.addEventListener('blur',()=>setTimeout(()=>{ list.hidden=true; if(inp.value!==label()) inp.value=label(); },150));
+    list.addEventListener('pointerdown',e=>e.preventDefault());
+    list.addEventListener('click',e=>{ const b=e.target.closest('button[data-k]'); if(b){ pick(b.dataset.k); inp.blur(); } });
+  });
+}
+function layoutFix(root){ acctPickers(root); tabularizeF(root); wrapTables(root); nbspNums(root); scrollHints(root); }
 new MutationObserver(()=>{ const m=document.getElementById('main'); if(m){ layoutFix(m); } }).observe(document.documentElement,{childList:true,subtree:true});
 function decorateSigles(root){
   root.querySelectorAll('.body').forEach(body=>{
@@ -2708,7 +2736,7 @@ function drawEcrExam(){
     <p class="tl">Choisis le bon compte pour chaque ligne. Les sens et montants sont donnés.</p>
     ${ex[1].map((l,k)=>`<div class="line ${l[0]==='D'?'deb':'cre'}">
       <div class="lh"><span class="sens">${l[0]==='D'?'DÉBIT':'CRÉDIT'}</span><span class="mt">${fmt(l[2])} F</span></div>
-      <select id="ee${k}" onchange="EX.ans[${i}][${k}]=this.value;jNum2(${k})"><option value="">— Choisir un compte —</option>${ECR_OPTS}</select>
+      <select class="acct" id="ee${k}" onchange="EX.ans[${i}][${k}]=this.value;jNum2(${k})"><option value="">— Choisir un compte —</option>${ECR_OPTS}</select>
       <div class="num" id="en${k}"></div></div>`).join('')}
     <div class="exbar">
       <button class="btn sec" onclick="ecrGo(${i-1})" ${i===0?'disabled':''}>← Précédente</button>
@@ -2838,7 +2866,7 @@ function journal(el, ex, opt={}){
     <p class="tl">Choisis le bon compte pour chaque ligne. Les sens et montants sont donnés.</p>
     ${ex[1].map((l,k)=>`<div class="line ${l[0]==='D'?'deb':'cre'}">
       <div class="lh"><span class="sens">${l[0]==='D'?'DÉBIT':'CRÉDIT'}</span><span class="mt">${fmt(l[2])} F</span></div>
-      <select id="${p}s${k}" onchange="jNum('${p}',${k})"><option value="">— Choisir un compte —</option>${opts}</select>
+      <select class="acct" id="${p}s${k}" onchange="jNum('${p}',${k})"><option value="">— Choisir un compte —</option>${opts}</select>
       <div class="num" id="${p}n${k}">N° de compte : <b>—</b></div>
       <div class="corr" id="${p}c${k}"></div></div>`).join('')}
     <div class="row" style="margin-top:10px"><button class="btn" id="${p}v">Vérifier</button>${opt.skip?`<button class="btn sec" id="${p}k">Passer →</button>`:''}</div>
@@ -2846,7 +2874,7 @@ function journal(el, ex, opt={}){
     ${opt.tip!==false?'<div class="tip">Rappel : actif et charges augmentent au débit ; passif et produits augmentent au crédit. Total débits = total crédits.</div>':''}`;
   $(p+'v').onclick = ()=>{
     let all=true;
-    ex[1].forEach((l,k)=>{ const s=$(p+'s'+k), g=s.value===l[1]; all=all&&g; s.style.outline='3px solid '+(g?'var(--green)':'var(--red)');
+    ex[1].forEach((l,k)=>{ const s=$(p+'s'+k), g=s.value===l[1]; all=all&&g; (s._ap||s).style.outline='3px solid '+(g?'var(--green)':'var(--red)');
       $(p+'c'+k).innerHTML = g?'<span style="color:var(--green)">✓ Correct</span>':`<span style="color:var(--red)">✗ Bonne réponse :</span> <b>${l[1]}</b> – ${esc(COMPTES[l[1]])}`; });
     $(p+'f').innerHTML = `<div class="expl ${all?'ok':'ko'}" style="margin-top:12px">${all?'<b>Parfait !</b>':'<b>Regarde les corrections ci-dessus</b>, puis continue.'}</div><button class="btn" id="${p}n">${opt.nextLabel||'Continuer →'}</button>`;
     $(p+'n').onclick = ()=> opt.onNext && opt.onNext(all);
