@@ -2,6 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FinAcadémie OHADA</title>
 <meta name="theme-color" content="#B9553A">
@@ -2092,7 +2094,7 @@ async function pushRemote(){
     const snap = await db.doc(`data/users/${id}/progress`).get();
     if(snap.exists){ const r=snap.data(); if((r.xp||0)>S.xp){ S=Object.assign(defaultS(), JSON.parse(JSON.stringify(r))); try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){} drawXP(); if(['home','profil'].includes(cur)) go(cur); } }
     SYNC='cloud'; pushRemote();
-    db.collection('classement').orderBy('xp','desc').limit(20).onSnapshot(s=>{ BOARD=s.docs.map(d=>({id:d.id,...d.data()})); if(cur==='profil') profil(); }, ()=>{ BOARD=null; });
+    db.collection('classement').orderBy('xp','desc').limit(20).onSnapshot(s=>{ BOARD=s.docs.map(d=>{ const x=d.data()||{}; return {id:String(d.id).slice(0,80), pseudo:String(x.pseudo??'').slice(0,24), niveau:String(x.niveau??'').replace(/[<>]/g,'').slice(0,20), xp:Math.max(0,Math.round(+x.xp)||0), serie:Math.max(0,Math.round(+x.serie)||0)}; }); if(cur==='profil') profil(); }, ()=>{ BOARD=null; });
   }catch(e){ SYNC='local'; }
 })();
 
@@ -3750,17 +3752,29 @@ function resume(){ return {pseudo:(S.pseudo||'').slice(0,24), groupe:(S.groupe||
   best:Object.fromEntries(MODULES.map(m=>[m.id, Math.round((S.best[m.id]||0)*100)])), exams:[1,2,3,4].map(l=>Math.round((S.best['exam-'+l]||0)*100)),
   cas:Object.keys(S.cas).length, cartes:Object.keys(S.cards).length, erreurs:Object.keys(S.err).length, serie:S.streak||0, actif:S.lastDay||'', maj:Date.now()}; }
 const encodeRes = r => 'FA1-' + btoa(unescape(encodeURIComponent(JSON.stringify(r))));
-function decodeRes(code){ try{ const t=code.trim(); if(!t.startsWith('FA1-')) return null; const r=JSON.parse(decodeURIComponent(escape(atob(t.slice(4))))); if(!r||typeof r.pseudo!=='string'||!r.best) return null; return r; }catch(e){ return null; } }
+/* Nettoyage de toute fiche venant de l'extérieur (code collé, base en ligne) : textes bornés, nombres forcés, date contrôlée */
+function cleanRes(r){
+  if(!r || typeof r!=='object') return null;
+  const str=(v,n)=>String(v??'').replace(/[<>]/g,'').slice(0,n), num=(v,mx)=>{ const x=Math.round(+v); return isFinite(x)?Math.max(0,Math.min(mx,x)):0; };
+  const best={}; MODULES.forEach(m=>{ best[m.id]=num((r.best||{})[m.id],100); });
+  const ex=Array.isArray(r.exams)?r.exams:[];
+  const out={pseudo:str(r.pseudo,24), groupe:str(r.groupe,30), xp:num(r.xp,1e7), niveau:str(r.niveau,20), best, exams:[0,1,2,3].map(i=>num(ex[i],100)),
+    cas:num(r.cas,999), cartes:num(r.cartes,999), erreurs:num(r.erreurs,9999), serie:num(r.serie,9999),
+    actif:/^\d{4}-\d{2}-\d{2}/.test(String(r.actif||''))?String(r.actif).slice(0,10):'', maj:num(r.maj,1e14)};
+  ['_src','_id'].forEach(k=>{ if(r[k]!=null) out[k]=str(r[k],60); });
+  return out.pseudo ? out : null;
+}
+function decodeRes(code){ try{ const t=code.trim(); if(!t.startsWith('FA1-') || t.length>4000) return null; const r=JSON.parse(decodeURIComponent(escape(atob(t.slice(4))))); if(!r||typeof r.pseudo!=='string'||!r.best) return null; return cleanRes(r); }catch(e){ return null; } }
 function showCode(){ const c=encodeRes(resume());
   $('codebox').innerHTML = `<textarea id="codetxt" readonly rows="4" style="margin-top:10px;font-size:12px;font-family:ui-monospace,monospace">${c}</textarea><button class="btn" style="margin-top:8px" onclick="copyTxt($('codetxt').value,'Code copié')">Copier le code</button>`; }
 function copyTxt(t,msg){ try{ navigator.clipboard.writeText(t).then(()=>toast(msg||'Copié'),()=>toast('Copie impossible : sélectionne le texte et copie-le')); }catch(e){ toast('Copie impossible : sélectionne le texte et copie-le'); } }
 const FKEY = SKEY+'-formateur';
 let FORM = {imp:[], demo:false, groupe:'', sel:null};
-try{ const f=JSON.parse(localStorage.getItem(FKEY)); if(f){ FORM.imp=f.imp||[]; FORM.demo=!!f.demo; } }catch(e){}
+try{ const f=JSON.parse(localStorage.getItem(FKEY)); if(f){ FORM.imp=(Array.isArray(f.imp)?f.imp:[]).map(cleanRes).filter(Boolean); FORM.demo=!!f.demo; } }catch(e){}
 const saveForm = () => { try{ localStorage.setItem(FKEY, JSON.stringify({imp:FORM.imp, demo:FORM.demo})); }catch(e){} };
 let FDB=null, fdbSub=false;
 function subFormDB(){ if(fdbSub||!DB) return; fdbSub=true;
-  DB.collection('resultats').limit(500).onSnapshot(s=>{ FDB=s.docs.map(d=>({...d.data(), _src:'en ligne', _id:d.id})); if(cur==='formateur') formateur(); }, ()=>{ FDB=null; }); }
+  DB.collection('resultats').limit(500).onSnapshot(s=>{ FDB=s.docs.map(d=>cleanRes({...d.data(), _src:'en ligne', _id:d.id})).filter(Boolean).map(x=>(x)); if(cur==='formateur') formateur(); }, ()=>{ FDB=null; }); }
 const DEMO_NOMS = ['Aya K.','Koffi B.','Mariam D.','Yao N.','Fatou S.','Jean-Marc A.','Adjoua T.','Ibrahim C.','Christelle M.','Serge O.','Awa F.','Didier G.'];
 function demoRows(){ const rnd=seeded('demo-formateur'), d=new Date(); return DEMO_NOMS.map((n,i)=>{ const lvl=rnd();
   const back = Math.floor(rnd()*(lvl<.3?20:6)); const a=new Date(d.getTime()-back*864e5).toISOString().slice(0,10);
@@ -3847,7 +3861,7 @@ function importCodes(){
   saveForm(); toast(`${ok} code(s) importé(s)${ko?`, ${ko} invalide(s)`:''}`); formateur();
 }
 function exportCSV(){
-  const rows=formRows().filter(r=>!FORM.groupe || (r.groupe||'Sans groupe')===FORM.groupe), q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const rows=formRows().filter(r=>!FORM.groupe || (r.groupe||'Sans groupe')===FORM.groupe), q=v=>{ let t=String(v??''); if(/^[=+\-@\t\r]/.test(t)) t="'"+t; return `"${t.replace(/"/g,'""')}"`; };
   const head=['Apprenant','Groupe','Niveau','XP','Moyenne applications (%)',...MODULES.map(m=>m.short+' (%)'),...EXAMS.map(e=>'Examen '+e.n+' (%)'),'Cas pratiques','Dernière activité'];
   const csv=[head.map(q).join(';'), ...rows.map(r=>[r.pseudo,r.groupe,r.niveau,r.xp,moyenne(r),...MODULES.map(m=>(r.best||{})[m.id]||0),...[0,1,2,3].map(i=>(r.exams||[])[i]||0),r.cas||0,r.actif||''].map(q).join(';'))].join('\n');
   copyTxt(csv,'Tableau copié : colle-le dans Excel');
@@ -3876,7 +3890,7 @@ function profil(){
      <p class="tl">${DB&&SYNC==='cloud'?'Tes résultats sont transmis automatiquement à ton formateur dès que ton nom est enregistré.':'Génère ton code de résultats et envoie-le à ton formateur (WhatsApp, e-mail…). Il le colle dans son espace formateur.'}</p>
      <button class="btn sec" style="margin-top:10px" onclick="showCode()" ${S.pseudo?'':'disabled'}>Obtenir mon code de résultats</button>
      ${S.pseudo?'':'<p class="tl" style="margin-top:6px">Enregistre d\'abord ton nom.</p>'}<div id="codebox"></div></div>
-    <div class="card"><h3><span class="ttl-ic">${SV(ICO.trophy)}</span>Classement</h3>${boardHTML()}</div>
+    ${DB?`<div class="card"><h3><span class="ttl-ic">${SV(ICO.trophy)}</span>Classement</h3>${boardHTML()}</div>`:''}
     <div class="card"><h3>Tu es formateur ?</h3><p class="tl">Suis la progression de ton groupe, repère les modules faibles et les apprenants à relancer.</p><button class="btn" style="margin-top:10px" onclick="go('formateur')">Ouvrir l'espace formateur</button></div>
    </div>
    <h3 class="sec-t">Badges</h3>
