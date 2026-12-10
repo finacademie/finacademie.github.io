@@ -1,0 +1,16 @@
+{
+  "name": "FinAcadémie OHADA",
+  "short_name": "FinAcadémie",
+  "description": "Apprendre les métiers de la finance, de la comptabilité SYSCOHADA, de l'audit et de la fiscalité ivoirienne.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6ECE3",
+  "theme_color": "#B9553A",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FinAcadémie OHADA</title>
+<meta name="theme-color" content="#B9553A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FinAcadémie">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -2041,6 +2048,24 @@ function calcInsert(){ calcEval(); const v = CALC.last!=null ? CALC.last : CALC.
   const r = Math.abs(v-Math.round(v))<1e-9 ? String(Math.round(v)) : String(+v.toFixed(4)).replace('.',',');
   t.value = t.type==='number' ? r.replace(',','.') : r; t.dispatchEvent(new Event('input',{bubbles:true})); t.focus(); toast('Résultat placé dans la case'); }
 function calcShowFor(id){ const show = !['home','collection','profil','formateur'].includes(id); $('calcBtn').style.display = show?'block':'none'; if(!show) calcToggle(false); }
+/* ---------- Installation sur téléphone et mode hors ligne (site en ligne seulement) ---------- */
+let INSTALL_EVT=null;
+(function(){
+  const online = location.protocol==='https:' && !/claude\.(ai|site)|claudeusercontent|anthropic/.test(location.hostname);
+  if(online && 'serviceWorker' in navigator){ window.addEventListener('load',()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); }); }
+  window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); INSTALL_EVT=e; if(cur==='profil') profil(); });
+})();
+const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true;
+function installCard(){
+  if(isStandalone()) return '<div class="card" style="margin-top:14px"><h3>Appli installée ✓</h3><p class="tl">FinAcadémie est sur ton écran d\'accueil et fonctionne même sans connexion.</p></div>';
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return `<div class="card" style="margin-top:14px"><h3>Installer l'appli sur ton téléphone</h3>
+    <p class="tl">Une icône sur l'écran d'accueil, et l'appli marche même sans connexion après la première ouverture.</p>
+    ${INSTALL_EVT?'<button class="btn" onclick="doInstall()">Installer FinAcadémie</button>'
+      : ios?'<p>Sur iPhone : ouvre le site dans <b>Safari</b>, touche le bouton <b>Partager</b> (carré avec une flèche), puis <b>Sur l\'écran d\'accueil</b>.</p>'
+      :'<p>Sur Android : dans <b>Chrome</b>, touche le menu <b>⋮</b> en haut à droite, puis <b>Installer l\'application</b> ou <b>Ajouter à l\'écran d\'accueil</b>.</p>'}</div>`;
+}
+function doInstall(){ if(!INSTALL_EVT) return; INSTALL_EVT.prompt(); INSTALL_EVT.userChoice.finally(()=>{ INSTALL_EVT=null; if(cur==='profil') profil(); }); }
 function toast(msg){ let t=$('toast'); if(!t){ t=document.createElement('div'); t.id='toast'; t.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14324a;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:50;box-shadow:0 8px 30px rgba(0,0,0,.2);max-width:90vw;text-align:center'; document.body.appendChild(t);} t.textContent=msg; t.style.display='block'; clearTimeout(toastT); toastT=setTimeout(()=>t.style.display='none',3200); }
 
 /* --- Sauvegarde en ligne (si disponible) --- */
@@ -3835,10 +3860,11 @@ function profil(){
   const nb=Object.keys(S.badges).length;
   const syncTxt = SYNC==='cloud'?'Ta progression est sauvegardée en ligne : tu la retrouves sur tes autres appareils en ouvrant l\'appli avec ton compte Claude.'
     : SYNC==='readonly'?'Ta progression est enregistrée dans ce navigateur. Ton accès à l\'appli ne permet pas la sauvegarde en ligne.'
-    : 'Ta progression est enregistrée dans ce navigateur. La sauvegarde en ligne s\'active quand l\'appli est ouverte depuis claude.ai, connectée à ton compte.';
+    : (/claude\.(ai|site)|claudeusercontent/.test(location.hostname) ? 'Ta progression est enregistrée dans ce navigateur. La sauvegarde en ligne s\'active quand l\'appli est ouverte depuis claude.ai, connectée à ton compte.' : 'Ta progression est enregistrée sur cet appareil, dans ce navigateur. Utilise toujours le même téléphone et le même navigateur pour la retrouver.');
   $('main').innerHTML = pageHead(S.pseudo?esc(S.pseudo):'Profil', 'Ta progression, tes badges, ta collection et le partage de tes résultats.','trophy')+`
    <div class="card" style="margin-bottom:14px"><h3>Apparence</h3><p class="tl" style="margin:4px 0 10px">Choisis le thème de l'appli. « Automatique » suit le réglage de ton téléphone ou de ton ordinateur.</p>
     <div class="tabs" style="flex-wrap:wrap;gap:6px">${[['auto','Automatique'],['light','Clair'],['dark','Sombre']].map(([k,l])=>`<button class="${THEME===k?'on':''}" onclick="setTheme('${k}')">${l}</button>`).join('')}</div></div>
+   ${installCard()}
    <div class="hero" style="margin-top:10px"><div class="stats" style="margin-top:0"><div><b>${S.xp}</b>XP</div><div><b>${niveau()}</b>niveau</div><div><b>${S.streak||0}</b>jours d'affilée</div><div><b>${nb} / ${BADGES.length}</b>badges</div><div><b>${Object.keys(S.cards).length} / ${CARTES.length}</b>cartes</div></div></div>
    <div class="cols">
     <div class="card"><h3>Ton nom et ton groupe</h3><p class="tl">Ton nom apparaît dans le classement et, avec ton groupe (classe, promotion, service), dans le suivi de ton formateur.</p>
