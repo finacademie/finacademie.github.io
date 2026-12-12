@@ -67,6 +67,7 @@ nav#nav button svg,#bnav svg{width:20px;height:20px}
 .qk{background:var(--card);border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;border:0;text-align:left;font-weight:600;font-size:14px}
 .qk small{display:block;font-weight:400;color:var(--muted);font-size:12px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.mcard.lock{opacity:.55}.iabot{background:var(--soft,#F6ECE3);border:1px solid var(--line,#E2D3C3);border-left:4px solid var(--teal);border-radius:12px;padding:10px 12px;font-weight:400;line-height:1.6}.iabot>b{display:block;margin-bottom:4px;font-size:13px;color:var(--teal)}.iagate{border:2px solid var(--teal);margin-bottom:18px}
 .mcard{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;cursor:pointer;border:0;text-align:left;transition:transform .15s}
 .mcard:hover{transform:translateY(-2px)}
 .mcard b{font-size:14px;line-height:1.25}
@@ -259,6 +260,8 @@ const BRAND = {
   logoSvg: '',                       // logo en SVG (facultatif) ; vide = pas de pictogramme
   accueilTitre: 'Prête pour ta séance du jour ?',
   mention: '',                       // ligne affichée en bas de l'accueil, ex. « Plateforme interne de … »
+  demoFin: '',                       // DÉMO TEMPORAIRE : date de fin au format AAAA-MM-JJ (ex. '2027-01-31') ; vide = pas de limite
+  contact: '',                       // texte affiché quand la démo est terminée, ex. « Astrid · +225 … · contact@… »
   codeFormateur: '30d292395f8f1e239ee52ea617602a37f36ed2e484b1f32c8a0712fcb68931d2', // empreinte SHA-256 du code d'accès formateur (jamais le code en clair)
   couleurs: {
     principale: '#B9553A', principaleClaire: '#F9E3D9',
@@ -304,7 +307,8 @@ const MODULES = [
  {id:'ifrs', ic:'🌍', name:'Normes IFRS', short:'IFRS', desc:'Normes clés, comparaison avec le SYSCOHADA révisé.'},
  {id:'droit', ic:'⚖️', name:'Droit des sociétés OHADA', short:'Droit OHADA', desc:'Actes uniformes, formes de sociétés, capital, assemblées, CCJA.'},
  {id:'paie', ic:'💼', name:'Paie et social', short:'Paie', desc:'Paie en Côte d\'Ivoire : bulletin, CNPS, ITS, écritures de salaires.'},
- {id:'treso', ic:'🏦', name:'Trésorerie et banque', short:'Trésorerie', desc:'Rapprochement bancaire, plan de trésorerie, financements court terme.'}
+ {id:'treso', ic:'🏦', name:'Trésorerie et banque', short:'Trésorerie', desc:'Rapprochement bancaire, plan de trésorerie, financements court terme.'},
+ {id:'ia', ic:'🤖', name:'IA & Finance', short:'IA & Finance', desc:"Utiliser l'IA dans les métiers de la finance : bien la questionner, repérer ses erreurs, protéger les données, rester responsable."}
 ];
 
 /* =========================================================
@@ -1680,9 +1684,341 @@ QUIZ.treso.push(
 ["Les intérêts d'un découvert bancaire se comptabilisent au débit du compte…",["6745","631","671","675"],0,"6745 Intérêts bancaires et sur opérations de trésorerie et d'escompte.",2],
 ["Reversement de 2 000 000 du compte mobile money vers la banque : compte de passage ?",["585 Virements de fonds","471","411","631"],0,"D 585 / C 552, puis D 521 / C 585.",2]
 );
+/* =========================================================
+   V2 – MODULE « IA & FINANCE » (étape 49, décembre 2026)
+   ========================================================= */
+COURS.ia = [
+["L'IA générative : ce qu'elle est, ce qu'elle sait faire",`
+<p>Une <b>IA générative</b> est un programme entraîné sur d'énormes quantités de textes. Quand on lui pose une question, elle construit sa réponse en <b>prédisant, mot après mot, la suite de texte la plus probable</b>. Le résultat <b>ressemble</b> à une bonne réponse, mais l'IA ne « sait » pas au sens humain : elle ne consulte pas forcément un texte officiel et ne vérifie pas ce qu'elle écrit.</p>
+<ul><li><b>Modèle de langage (LLM)</b> : le moteur de l'IA, entraîné sur des textes.</li>
+<li><b>Assistant conversationnel</b> : l'outil avec lequel on discute (on lui écrit, il répond).</li>
+<li><b>Prompt</b> : la demande qu'on écrit à l'IA.</li></ul>
+<table><tr><th>Ce que l'IA fait bien</th><th>Ce qu'il faut toujours vérifier</th></tr>
+<tr><td>Résumer un long document, reformuler, traduire</td><td>Les chiffres, les taux d'impôt, les seuils</td></tr>
+<tr><td>Rédiger un premier jet : mail, note, compte rendu</td><td>Les numéros de compte SYSCOHADA</td></tr>
+<tr><td>Expliquer une notion avec un exemple</td><td>Les articles de loi et les normes citées</td></tr>
+<tr><td>Proposer un plan, une liste de contrôles, une formule de tableur</td><td>Les calculs longs et les totaux</td></tr>
+<tr><td>Structurer des informations dans un tableau</td><td>Tout ce qui demande un jugement professionnel</td></tr></table>
+<div class="f"><b>Exemple</b> · stagiaire au service paie<br>« Résume-moi en 5 points la méthode de calcul de l'ITS » : l'IA fait un bon résumé.<br>« Quel est le taux de la tranche entre 240 000 et 800 000 ? » : la réponse doit être vérifiée dans le CGI 2026 (art. 119 bis), car l'IA peut donner un barème ancien ou celui d'un autre pays.</div>
+<div class="tip"><b>À retenir</b> L'IA est un excellent assistant pour rédiger, résumer et réfléchir. Ce n'est pas une source de référence : les chiffres et les règles se vérifient dans les textes officiels.</div>`],
+["Bien formuler sa demande (le prompt)",`
+<p>Plus la demande est précise, plus la réponse est utile. Une bonne demande contient <b>cinq éléments</b> :</p>
+<table><tr><th>Élément</th><th>Question à se poser</th><th>Exemple</th></tr>
+<tr><td>1. Rôle</td><td>Qui doit répondre ?</td><td>« Tu es comptable dans une entreprise ivoirienne. »</td></tr>
+<tr><td>2. Contexte</td><td>Dans quel cadre ?</td><td>« Référentiel SYSCOHADA révisé, fiscalité du CGI de Côte d'Ivoire 2026. »</td></tr>
+<tr><td>3. Tâche</td><td>Que faut-il faire exactement ?</td><td>« Passe l'écriture d'un achat de marchandises à crédit. »</td></tr>
+<tr><td>4. Format</td><td>Sous quelle forme ?</td><td>« Un tableau Compte / Libellé / Débit / Crédit. »</td></tr>
+<tr><td>5. Contraintes</td><td>Quelles limites ?</td><td>« Signale ce dont tu n'es pas sûr. Les données sont fictives. »</td></tr></table>
+<div class="f"><b>Exemple</b> · la même demande, mal puis bien formulée<br>✗ « Fais-moi l'écriture d'un achat. » → réponse vague, souvent avec les comptes du plan comptable français.<br>✓ « Tu es comptable en Côte d'Ivoire (SYSCOHADA révisé). Donne l'écriture d'un achat de marchandises à crédit de 1 000 000 HT, TVA 18 %, dans un tableau Compte / Libellé / Débit / Crédit, et signale tout point douteux. »<br>Réponse attendue, à contrôler : D 601 Achats de marchandises 1 000 000 · D 4452 TVA récupérable sur achats 180 000 · C 401 Fournisseurs 1 180 000.</div>
+<ul><li><b>Itérer</b> : si la réponse ne convient pas, préciser (« utilise le SYSCOHADA », « montre le calcul »).</li>
+<li><b>Demander de justifier</b> : « sur quel texte t'appuies-tu ? », puis aller vérifier ce texte.</li>
+<li><b>Ne jamais mettre de vraies données</b> de l'entreprise ou des clients dans la demande (voir la fiche sur la confidentialité).</li></ul>
+<div class="tip"><b>À retenir</b> Rôle, contexte, tâche, format, contraintes. Préciser « Côte d'Ivoire, SYSCOHADA révisé » évite la plupart des réponses hors sujet.</div>`],
+["Les erreurs typiques de l'IA et comment les repérer",`
+<p>Les IA généralistes ont été entraînées surtout sur des textes européens et américains. Sur notre périmètre (OHADA, Côte d'Ivoire), elles se trompent souvent, <b>toujours avec assurance</b>.</p>
+<table><tr><th>Type d'erreur</th><th>Ce que dit l'IA</th><th>Ce qui est juste</th></tr>
+<tr><td>Confusion de plan comptable</td><td>Banque : compte 512</td><td>SYSCOHADA : <b>521</b> Banques (512 est le plan comptable français)</td></tr>
+<tr><td>Confusion de plan comptable</td><td>Achats de marchandises : 607 ; TVA déductible : 44566</td><td>SYSCOHADA : <b>601</b> ; <b>4452</b> TVA récupérable sur achats</td></tr>
+<tr><td>Taux d'un autre pays</td><td>TVA à 20 %</td><td>Côte d'Ivoire : <b>18 %</b> (taux normal), 9 % (taux réduit)</td></tr>
+<tr><td>Règle périmée</td><td>Un barème ou un seuil d'une ancienne loi de finances</td><td>Vérifier dans le CGI de l'année (ici, CGI 2026)</td></tr>
+<tr><td>Invention (« hallucination »)</td><td>Un article de loi, une norme ou une source qui n'existe pas</td><td>Ouvrir le texte cité et contrôler</td></tr>
+<tr><td>Erreur de calcul</td><td>Un total ou un pourcentage faux</td><td>Refaire le calcul dans un tableur</td></tr></table>
+<p><b>Quatre réflexes de vérification</b> :</p>
+<ul><li><b>Recalculer</b> les montants soi-même.</li>
+<li><b>Contrôler chaque compte</b> dans le plan SYSCOHADA révisé.</li>
+<li><b>Vérifier chaque taux ou article</b> dans le texte officiel : CGI, AUDCIF, AUSCGIE, normes ISA ou IFRS.</li>
+<li><b>Exiger la source</b>, puis la lire : une référence précise peut être inventée.</li></ul>
+<div class="f"><b>Exemple</b> · jeune diplômé en programme de formation<br>L'IA propose « D 607 / D 44566 / C 401 » pour un achat. Les montants sont justes, mais les comptes sont ceux du plan comptable français. Écriture corrigée : D 601 / D 4452 / C 401.</div>
+<div class="tip"><b>À retenir</b> Une réponse bien rédigée n'est pas une réponse juste. Comptes, taux, articles et calculs se vérifient toujours.</div>`],
+["Confidentialité et données",`
+<p>Ce qu'on écrit ou colle dans un outil d'IA public quitte l'entreprise : selon les conditions de l'outil, ces informations peuvent être conservées, traitées sur des serveurs à l'étranger, voire utilisées pour améliorer l'outil.</p>
+<table><tr><th>À ne jamais coller dans un outil d'IA public</th><th>Pourquoi</th></tr>
+<tr><td>Bulletins de paie, fichiers de salaires nominatifs</td><td>Données personnelles des salariés</td></tr>
+<tr><td>Noms, comptes et soldes des clients</td><td>Données personnelles, secret bancaire</td></tr>
+<tr><td>États financiers non publiés, budgets, prévisions</td><td>Informations stratégiques de l'entreprise</td></tr>
+<tr><td>Dossiers d'audit, documents marqués « confidentiel »</td><td>Secret professionnel</td></tr>
+<tr><td>Mots de passe, codes d'accès</td><td>Sécurité informatique</td></tr></table>
+<p><b>Le cadre en Côte d'Ivoire</b> : la <b>loi n° 2013-450 du 19 juin 2013</b> relative à la protection des données à caractère personnel encadre l'utilisation de ces données. L'<b>ARTCI</b> est l'autorité chargée de les protéger. La loi encadre aussi le transfert de données personnelles vers des pays qui n'offrent pas une protection suffisante. À cela s'ajoutent le secret professionnel (banque, commissariat aux comptes) et la charte informatique de chaque employeur.</p>
+<p><b>Bonnes pratiques</b> :</p>
+<ul><li>Utiliser uniquement les outils d'IA <b>validés par son employeur</b>, et lire sa charte informatique.</li>
+<li><b>Anonymiser</b> : remplacer les noms par « Client A », « Salarié 1 », arrondir les montants.</li>
+<li>Demander à l'IA <b>la méthode</b>, avec un exemple fictif, puis l'appliquer soi-même aux vraies données.</li></ul>
+<div class="f"><b>Exemple</b> · stagiaire au service paie<br>Il veut vérifier l'ITS de 10 salariés. ✗ Coller le fichier de paie dans un outil public. ✓ Demander la méthode avec un salaire fictif de 450 000 FCFA, puis faire le calcul lui-même dans le logiciel de l'entreprise.</div>
+<div class="tip"><b>À retenir</b> Dans le doute, on ne colle pas. Les vraies données restent dans les outils de l'entreprise ; l'IA ne reçoit que des exemples fictifs ou anonymisés.</div>`],
+["L'IA ne signe pas : la responsabilité du professionnel",`
+<p>Quel que soit l'outil utilisé, <b>c'est le professionnel qui répond de son travail</b>. L'IA ne signe pas les comptes, ne dépose pas les déclarations et ne paie pas les pénalités.</p>
+<table><tr><th>Métier</th><th>Ce dont le professionnel reste responsable</th></tr>
+<tr><td>Comptable</td><td>Ses écritures et les comptes qu'il prépare</td></tr>
+<tr><td>Fiscaliste</td><td>Les déclarations : une erreur de TVA entraîne des intérêts de retard pour l'entreprise (10 % puis 1 % par mois, LPF art. 161)</td></tr>
+<tr><td>Auditeur, commissaire aux comptes</td><td>Son opinion et son dossier de travail, qui doit montrer les travaux faits (ISA 230)</td></tr>
+<tr><td>Contrôleur de gestion, analyste</td><td>Les chiffres et les commentaires présentés à la direction</td></tr>
+<tr><td>Gestionnaire de paie</td><td>Les bulletins et les déclarations sociales</td></tr></table>
+<p><b>La bonne méthode</b> : l'IA <b>prépare</b>, le professionnel <b>vérifie, décide et documente</b>.</p>
+<ul><li><b>Documenter</b> : garder une trace de ce qui a été demandé à l'IA et des contrôles faits sur le résultat.</li>
+<li><b>Être transparent</b> : signaler à son responsable qu'un travail a été préparé avec l'IA, selon les règles de l'entreprise.</li>
+<li><b>Savoir expliquer</b> : ne jamais présenter un chiffre qu'on ne sait pas justifier soi-même.</li></ul>
+<p>Avec l'IA, les compétences qui prennent de la valeur sont celles que l'outil n'a pas : la connaissance du référentiel, le jugement, l'esprit critique et la capacité à expliquer.</p>
+<div class="f"><b>Exemple</b> · stagiaire en audit<br>L'IA repère dans le grand livre 15 écritures passées un dimanche. Le stagiaire ne conclut pas « l'IA a trouvé des anomalies » : il note dans son dossier la demande faite, les 15 écritures, les justificatifs qu'il a examinés et sa propre conclusion.</div>
+<div class="tip"><b>À retenir</b> L'IA assiste, le professionnel décide et signe. Un travail fait avec l'IA se vérifie et se documente comme n'importe quel autre.</div>`]
+];
+
+QUIZ.ia = [
+["Une IA générative construit sa réponse en…",["Prédisant la suite de texte la plus probable","Consultant toujours le texte officiel le plus récent","Calculant avec une précision garantie","Recopiant une base de données comptable"],0,"Elle prédit le texte le plus probable : la réponse ressemble à une bonne réponse, mais rien ne garantit qu'elle soit juste.",1],
+["Pour quelle tâche l'IA est-elle la plus fiable ?",["Résumer un long document","Donner le taux d'un impôt à jour","Choisir l'opinion d'audit","Certifier des comptes"],0,"Résumer et reformuler sont ses points forts. Les taux se vérifient dans le CGI, et le jugement reste au professionnel.",1],
+["Dans le plan comptable SYSCOHADA, le compte Banques est le…",["521","512","411","571"],0,"521 Banques. Le 512 est le compte du plan comptable français : les IA confondent souvent les deux.",1],
+["Une IA cite avec assurance un article de loi qui n'existe pas. On appelle cela…",["Une hallucination","Un biais de confirmation","Une mise à jour","Un arrondi"],0,"L'hallucination est une invention présentée comme un fait. D'où le réflexe : ouvrir le texte cité.",1],
+["Qui est responsable d'une déclaration de TVA préparée avec l'aide d'une IA ?",["Le professionnel et son entreprise","L'éditeur de l'IA","Personne","L'administration fiscale"],0,"L'IA ne signe rien : les erreurs et les pénalités restent à la charge de l'entreprise, et le professionnel en répond.",1],
+["Peut-on coller le fichier de paie nominatif de l'entreprise dans un outil d'IA public ?",["Non : ce sont des données personnelles et confidentielles","Oui, si c'est pour gagner du temps","Oui, si on enlève une colonne","Oui, car l'IA ne garde rien"],0,"Les salaires nominatifs sont des données personnelles. On demande la méthode avec un exemple fictif.",1],
+["Un « prompt », c'est…",["La demande qu'on écrit à l'IA","La réponse de l'IA","Un logiciel comptable","Une norme d'audit"],0,"Le prompt est la demande. Sa précision fait la qualité de la réponse.",1],
+["Le taux normal de TVA en Côte d'Ivoire est de…",["18 %","20 %","19,25 %","16 %"],0,"18 % (CGI 2026, art. 359). Une IA peut répondre 20 %, le taux français.",1],
+["Quels éléments rendent une demande à l'IA plus précise ?",["Le rôle, le contexte, la tâche, le format et les contraintes","Le plus de mots possible","La politesse uniquement","Un ton urgent"],0,"Rôle, contexte (pays, référentiel), tâche, format attendu, contraintes : la méthode en cinq éléments.",2],
+["L'IA propose « D 607 Achats de marchandises / C 401 ». Quel est le problème ?",["607 vient du plan comptable français : en SYSCOHADA, c'est 601","Il fallait créditer le 411","Il n'y a aucun problème","Il manque le compte 512"],0,"En SYSCOHADA, les achats de marchandises vont au 601. Le 607 est une confusion avec le plan comptable français.",2],
+["L'IA indique « TVA déductible : compte 44566 ». En SYSCOHADA, la TVA récupérable sur achats va au…",["4452","44566","4431","4441"],0,"4452 TVA récupérable sur achats. Le 44566 est le compte français ; le 4431 sert à la TVA facturée, le 4441 à la TVA due.",2],
+["Avant d'envoyer une analyse préparée avec l'IA, le premier réflexe est de…",["Vérifier les chiffres, les comptes et les références dans les sources officielles","L'envoyer telle quelle si elle est bien rédigée","Demander à l'IA si elle est sûre, puis s'arrêter là","Supprimer les sources"],0,"Une réponse bien rédigée n'est pas forcément juste : on vérifie dans les textes, pas auprès de l'IA elle-même.",2],
+["Comment anonymiser un cas avant de le soumettre à une IA ?",["Remplacer les noms par « Client A », « Salarié 1 » et arrondir les montants","Garder les noms mais enlever les dates","Transformer le fichier en PDF","Écrire en majuscules"],0,"On retire tout ce qui permet d'identifier une personne ou l'entreprise.",2],
+["En Côte d'Ivoire, l'autorité chargée de la protection des données personnelles est…",["L'ARTCI","La DGI","La CNPS","La BCEAO"],0,"La loi n° 2013-450 du 19 juin 2013 confie cette mission à l'ARTCI.",2],
+["Une IA donne une règle fiscale sans préciser de quelle année date le texte. Pourquoi est-ce risqué ?",["Les règles changent chaque année avec la loi de finances","L'IA ne connaît que la comptabilité","Les impôts ne changent jamais","Ce n'est pas risqué"],0,"Le CGI est modifié chaque année : il faut vérifier dans la version en vigueur (ici, le CGI 2026).",2],
+["L'IA a calculé le total d'une facture de 12 lignes. Que faire ?",["Refaire le total soi-même ou dans un tableur","Lui faire confiance, c'est un ordinateur","Arrondir au million","Supprimer les petites lignes"],0,"Une IA générative prédit du texte : elle peut se tromper dans un calcul. On recalcule.",2],
+["Un stagiaire veut vérifier l'ITS de 10 salariés avec l'IA. Quelle est la bonne pratique ?",["Demander la méthode avec un salaire fictif, puis faire le calcul lui-même","Coller les 10 bulletins nominatifs","Envoyer le fichier à un ami","Laisser l'IA remplir la déclaration"],0,"La méthode s'obtient avec un exemple fictif ; les vraies données restent dans les outils de l'entreprise.",2],
+["Un auditeur utilise une IA pour analyser le grand livre. Que doit contenir son dossier de travail ?",["Ce qui a été demandé, les données utilisées et les contrôles faits sur le résultat","Rien, puisque l'IA a fait le travail","Seulement la conclusion","Seulement le nom de l'outil"],0,"Selon ISA 230, la documentation doit permettre à un autre auditeur de comprendre les travaux réalisés et leurs conclusions.",3],
+["Pourquoi coller des données clients dans un service d'IA hébergé à l'étranger pose-t-il une question juridique en Côte d'Ivoire ?",["La loi n° 2013-450 encadre le transfert de données personnelles vers des pays sans protection suffisante","L'IA est interdite en Côte d'Ivoire","Les données deviennent automatiquement publiques","Aucune question ne se pose"],0,"Les données personnelles des clients sont protégées, y compris lorsqu'elles partent à l'étranger.",3],
+["L'IA écrit : « Le bénéfice de l'exercice est porté au compte 120. » Quelle est la correction en SYSCOHADA ?",["131 Résultat net : bénéfice","120 est correct","139 Résultat net : perte","101 Capital social"],0,"En SYSCOHADA, le bénéfice va au 131 (la perte au 139). Le 120 vient du plan comptable français.",3],
+["Dans des comptes IFRS, une IA affirme qu'on peut constituer une provision « par prudence », sans obligation. Qu'en penses-tu ?",["C'est faux : IAS 37 exige une obligation actuelle, une sortie de ressources probable et une estimation fiable","C'est vrai : la prudence suffit","C'est vrai si le montant est faible","C'est vrai seulement pour les banques"],0,"IAS 37 interdit les provisions sans obligation actuelle : la prudence seule ne suffit pas.",3],
+["Quelle phrase décrit le mieux le rôle de l'IA pour un contrôleur de gestion ?",["Elle prépare des prévisions et des commentaires que le contrôleur vérifie et assume","Elle valide le budget à la place de la direction","Elle remplace le tableau de bord","Elle fixe les objectifs des équipes"],0,"L'IA prépare ; le contrôleur vérifie, explique et présente des chiffres qu'il sait justifier.",3],
+["Tu demandes à l'IA la source d'une règle et elle te donne une référence précise. Que fais-tu ?",["J'ouvre le texte cité pour vérifier qu'il existe et qu'il dit bien cela","Je la recopie telle quelle","Je considère la règle comme vérifiée","Je demande une autre source à l'IA et je m'arrête là"],0,"Une référence précise peut être inventée : seule la lecture du texte permet de conclure.",3],
+["Ton entreprise interdit les outils d'IA publics pour les dossiers clients. Un collègue dit que « tout le monde le fait ». Que fais-tu ?",["Je respecte la règle et j'utilise seulement les outils validés","Je le fais quand même pour gagner du temps","Je le fais depuis mon téléphone personnel","J'anonymise à moitié et je continue"],0,"La charte de l'employeur s'impose, et le secret professionnel reste en jeu, quel que soit l'appareil utilisé.",3]
+];
+
+const IA_REFLEXES = [
+ {q:"Ton responsable te demande un mail de relance pour un client en retard de paiement. Tu fais rédiger un premier jet par l'IA en parlant du « Client A », puis tu le relis et l'adaptes.",o:["Bon réflexe","Mauvais réflexe"],a:0,e:"Premier jet anonymisé, relu et adapté par toi : c'est exactement l'usage attendu."},
+ {q:"Pour aller plus vite, tu colles l'export des soldes clients (noms et montants) dans un outil d'IA public pour préparer la balance âgée.",o:["Bon réflexe","Mauvais réflexe"],a:1,e:"Noms et soldes des clients sont des données confidentielles : ils restent dans les outils de l'entreprise."},
+ {q:"L'IA t'indique le taux minimum de la patente. Tu le vérifies dans le CGI 2026 avant de l'utiliser.",o:["Bon réflexe","Mauvais réflexe"],a:0,e:"Les taux changent avec les lois de finances : on vérifie toujours dans le texte en vigueur."},
+ {q:"Stagiaire en audit, tu reprends dans ton dossier la conclusion de l'IA sans noter ce qu'elle a analysé ni ce que tu as contrôlé.",o:["Bon réflexe","Mauvais réflexe"],a:1,e:"Le dossier doit montrer les travaux réalisés et leurs conclusions (ISA 230) : demande faite, données, contrôles, conclusion personnelle."},
+ {q:"Avant un entretien de Graduate Programme, tu demandes à l'IA de t'expliquer IFRS 16 avec un exemple chiffré fictif.",o:["Bon réflexe","Mauvais réflexe"],a:0,e:"Expliquer une notion avec un exemple fictif est l'un de ses points forts. Vérifie quand même les calculs."},
+ {q:"L'IA propose une écriture avec le compte 512 Banque. Tu la passes telle quelle dans le logiciel.",o:["Bon réflexe","Mauvais réflexe"],a:1,e:"512 est le compte du plan comptable français : en SYSCOHADA, c'est 521 Banques. Chaque compte se contrôle."},
+ {q:"Dans ta demande, tu précises « Côte d'Ivoire, SYSCOHADA révisé, CGI 2026 » et tu demandes à l'IA de signaler ce dont elle n'est pas sûre.",o:["Bon réflexe","Mauvais réflexe"],a:0,e:"Le contexte et la demande de signaler les doutes réduisent les réponses hors sujet."},
+ {q:"En réunion, on te demande d'où vient un chiffre de ta présentation. Tu réponds « c'est l'IA qui l'a calculé », sans pouvoir l'expliquer.",o:["Bon réflexe","Mauvais réflexe"],a:1,e:"On ne présente jamais un chiffre qu'on ne sait pas justifier soi-même : l'IA ne répond pas à ta place."}
+];
+
+/* V2 – blocs « L'IA dans ce métier » : placés en PREMIÈRE fiche de chaque module (décision du 12/12/2026) */
+const IAQ = new Set(); /* questions sur l'IA : jamais tirées dans les examens (décision du 12/12/2026) */
+const iaQ = (m, ...qs) => { qs.forEach(q=>IAQ.add(q[0])); QUIZ[m].push(...qs); };
+const IA_FIRST = ['compta','finance','fisc'];
+COURS.compta.unshift(["L'IA dans le métier de comptable",`
+<p>Dans un service comptable, l'IA fait surtout gagner du temps sur les tâches répétitives : saisie, rapprochements, contrôles. Le comptable reste responsable de chaque écriture et de chaque solde.</p>
+<table><tr><th>Tâche</th><th>Ce que l'IA apporte</th><th>Ce que tu vérifies</th></tr>
+<tr><td>Saisie des factures</td><td>Elle lit la facture scannée (OCR) : fournisseur, date, HT, TVA, TTC, et propose une imputation</td><td>Le compte SYSCOHADA proposé, la TVA récupérable ou non, l'exercice concerné</td></tr>
+<tr><td>Lettrage clients et fournisseurs</td><td>Elle associe automatiquement factures et règlements</td><td>Les montants non lettrés, les paiements partiels, les écarts</td></tr>
+<tr><td>Rapprochement bancaire</td><td>Elle rapproche les lignes du relevé et du compte 521</td><td>Les suspens restants ; tu passes toi-même les écritures de régularisation</td></tr>
+<tr><td>Contrôles avant clôture</td><td>Elle repère doublons, comptes à solde anormal (client créditeur, caisse créditrice), écritures sans libellé</td><td>Chaque anomalie, une par une, avec les justificatifs</td></tr>
+<tr><td>Rédaction</td><td>Premier jet d'un mail à un fournisseur ou d'une note annexe</td><td>Le contenu, les chiffres, le ton</td></tr></table>
+<div class="f"><b>Exemple</b> · comptable junior, facture scannée de fournitures de bureau : 50 000 HT, TVA 9 000, à crédit<br>L'outil propose : D 601 Achats de marchandises. Erreur : ce ne sont pas des marchandises destinées à la revente.<br>Écriture corrigée : D 6055 Fournitures de bureau 50 000 · D 4452 TVA récupérable sur achats 9 000 · C 401 Fournisseurs 59 000</div>
+<p><b>Pièges fréquents</b> : comptes du plan comptable français (512, 607, 44566), TVA récupérée sur une dépense qui n'y ouvre pas droit (CGI 2026, art. 372), charge rattachée au mauvais exercice.</p>
+<div class="tip"><b>À retenir</b> L'IA prépare la saisie et les rapprochements ; le comptable contrôle chaque compte, analyse chaque écart et valide l'écriture.</div>`]);
+
+COURS.finance.unshift(["L'IA dans le métier de la finance",`
+<p>En finance d'entreprise, l'IA aide à préparer les analyses, les simulations et la lecture des documents. Les conclusions et les recommandations restent celles de l'analyste.</p>
+<table><tr><th>Tâche</th><th>Ce que l'IA apporte</th><th>Ce que tu vérifies</th></tr>
+<tr><td>Analyse financière</td><td>Calcul des ratios à partir d'un bilan et premier commentaire</td><td>Chaque calcul, les définitions utilisées (FR, BFR, CAF au sens du SYSCOHADA), l'interprétation selon le secteur</td></tr>
+<tr><td>Prévisions et scénarios</td><td>Hypothèses et simulations (optimiste, central, pessimiste)</td><td>Le réalisme des hypothèses et la logique des formules</td></tr>
+<tr><td>Lecture de documents</td><td>Résumé d'un rapport annuel, d'une note de recherche, d'un contrat de prêt (clauses, garanties)</td><td>Chaque chiffre cité, retrouvé dans le document d'origine</td></tr>
+<tr><td>Modèles de tableur</td><td>Formules de VAN, TRI, tableau d'amortissement d'un emprunt</td><td>Le résultat, testé sur un cas dont tu connais la réponse</td></tr></table>
+<div class="f"><b>Exemple</b> · analyste en programme de formation, choix d'investissement<br>Investissement 10 000 000, flux de 3 000 000 en fin d'année pendant 5 ans, taux 10 %.<br>L'IA annonce une VAN de 2 509 596 : elle a actualisé le 1er flux comme s'il arrivait aujourd'hui.<br>Calcul juste : 3 000 000 × [1 − 1,10<sup>−5</sup>] / 0,10 = 11 372 360, donc VAN = 11 372 360 − 10 000 000 = <b>1 372 360</b>.</div>
+<p><b>Pièges fréquents</b> : erreurs de calendrier des flux, cours de bourse (BRVM) ou taux d'intérêt périmés, définitions d'une autre école ou d'un autre référentiel.</p>
+<div class="tip"><b>À retenir</b> L'IA accélère les calculs et la lecture ; l'analyste vérifie les formules, juge les hypothèses et assume sa recommandation.</div>`]);
+
+COURS.fisc.unshift(["L'IA dans le métier de fiscaliste",`
+<div class="warn">Règles de la Côte d'Ivoire, à jour du CGI 2026. Une IA peut citer un texte ancien ou celui d'un autre pays : toujours vérifier dans la dernière édition du CGI.</div>
+<p>Pour un fiscaliste, l'IA est utile pour chercher, structurer et contrôler la cohérence. Les déclarations et les choix fiscaux restent sous la responsabilité de l'entreprise et du professionnel.</p>
+<table><tr><th>Tâche</th><th>Ce que l'IA apporte</th><th>Ce que tu vérifies</th></tr>
+<tr><td>Recherche d'une règle</td><td>Explication d'une notion et piste de l'article concerné</td><td>L'article lui-même, dans le CGI 2026</td></tr>
+<tr><td>Résultat fiscal</td><td>Liste des réintégrations et déductions possibles à partir du compte de résultat</td><td>Chaque retraitement, avec son article (charges non déductibles, provisions, amendes…)</td></tr>
+<tr><td>Contrôles de cohérence</td><td>Comparaison TVA collectée / chiffre d'affaires, chiffre d'affaires déclaré / comptabilisé</td><td>L'explication de chaque écart, facture à l'appui</td></tr>
+<tr><td>Calendrier et notes</td><td>Échéancier des déclarations, note au dirigeant</td><td>Les dates (le 15 du mois, ou le 10, 15 ou 20 pour les entreprises suivies par la DGE et les DME)</td></tr></table>
+<div class="f"><b>Exemple</b> · stagiaire au service fiscal, contrôle de la déclaration de TVA du mois<br>Chiffre d'affaires HT : 50 000 000 ; TVA collectée déclarée : 7 500 000.<br>L'IA signale : 50 000 000 × 18 % = 9 000 000, soit un écart de 1 500 000.<br>Le stagiaire cherche l'explication dans les factures : ventes au taux réduit de 9 %, exportations, opérations exonérées… ou une vraie erreur à corriger.</div>
+<p><b>Pièges fréquents</b> : taux d'un autre pays (TVA à 20 %), barème ou seuil d'une ancienne loi de finances, article inventé. Et jamais de déclaration ou de liste de clients réelle collée dans un outil public.</p>
+<div class="tip"><b>À retenir</b> L'IA aide à chercher et à contrôler ; le fiscaliste vérifie chaque règle dans le CGI de l'année et répond de la déclaration déposée.</div>`]);
+
+iaQ('compta',
+["Un outil d'IA lit une facture de fournitures de bureau et propose le compte 601. Est-ce correct ?",["Non : 6055 Fournitures de bureau ; le 601 est réservé aux achats de marchandises","Oui, le 601 convient à tous les achats","Non, il faut le 701","Non, il faut le 411"],0,"Les fournitures de bureau ne sont pas revendues : elles vont au 6055. Le 601 enregistre les marchandises destinées à la revente.",2],
+["Après un lettrage automatique des comptes clients, que reste-t-il à faire au comptable ?",["Analyser les montants non lettrés et les paiements partiels","Rien, le lettrage est terminé","Supprimer les écritures non lettrées","Relancer tous les clients"],0,"L'outil associe ce qui correspond ; les écarts restants demandent une analyse humaine, justificatifs à l'appui.",2]);
+iaQ('finance',
+["L'IA calcule une VAN en actualisant le premier flux comme s'il arrivait aujourd'hui, alors qu'il arrive en fin d'année. Conséquence ?",["La VAN est surestimée","La VAN est exacte","La VAN est sous-estimée","La VAN devient nulle"],0,"Des flux actualisés sur une période de moins valent plus : la VAN est trop élevée. Exemple de la fiche : 2 509 596 au lieu de 1 372 360.",2],
+["L'IA résume le rapport annuel d'une société cotée et cite un chiffre d'affaires. Que fais-tu avant de l'utiliser ?",["Je retrouve le chiffre dans le rapport lui-même","Je l'utilise, le résumé est fiable","Je l'arrondis","Je demande un deuxième résumé à l'IA"],0,"Un résumé peut déformer ou inventer un chiffre : on le contrôle dans le document d'origine.",2]);
+iaQ('fisc',
+["Chiffre d'affaires HT du mois : 50 000 000 ; TVA collectée déclarée : 7 500 000. L'IA signale un écart. Lequel ?",["1 500 000 de moins que 18 % du chiffre d'affaires","Aucun écart","2 500 000 de trop","9 000 000 manquants"],0,"50 000 000 × 18 % = 9 000 000 : il manque 1 500 000, à expliquer (taux réduit de 9 %, exportations, exonérations) ou à corriger.",2],
+["L'IA cite un article du CGI pour justifier la déduction d'une charge. Avant de l'appliquer…",["Je lis l'article dans le CGI 2026","Je l'applique directement","Je l'applique si le montant est faible","Je demande à l'IA de confirmer"],0,"Un article peut être inventé, ancien ou mal compris : seule la lecture du texte en vigueur permet de conclure.",2]);
+
+/* V2 – blocs « L'IA dans ce métier » (étape 51 : Audit, Contrôle de gestion, IFRS), en première fiche */
+IA_FIRST.push('audit','cdg','ifrs');
+COURS.audit.unshift(["L'IA dans le métier d'auditeur",`
+<p>En audit, l'IA permet d'analyser <b>toutes</b> les écritures au lieu d'un échantillon et de préparer plus vite les documents de mission. Mais elle ne fournit pas d'éléments probants : c'est l'auditeur qui les obtient, les apprécie et conclut.</p>
+<table><tr><th>Tâche</th><th>Ce que l'IA apporte</th><th>Ce que tu vérifies</th></tr>
+<tr><td>Analyse des écritures</td><td>Tests sur 100 % du journal : écritures du week-end ou de nuit, montants ronds, écritures manuelles de fin d'exercice, doublons, utilisateurs inhabituels</td><td>Chaque écriture repérée, avec ses justificatifs</td></tr>
+<tr><td>Revue analytique</td><td>Comparaison N / N-1, ratios, variations anormales signalées</td><td>Les explications de la direction, corroborées par des éléments probants (ISA 520)</td></tr>
+<tr><td>Lecture de documents</td><td>Repérage des passages utiles dans les procès-verbaux, contrats, courriers d'avocats (garanties, litiges)</td><td>Les passages eux-mêmes, lus en entier</td></tr>
+<tr><td>Préparation de la mission</td><td>Premier jet du programme de travail, du questionnaire de contrôle interne, des lettres de confirmation</td><td>L'adaptation aux risques propres à l'entité</td></tr>
+<tr><td>Documentation</td><td>Mise en forme des feuilles de travail et des synthèses</td><td>Le contenu : travaux faits, éléments obtenus, conclusion (ISA 230)</td></tr></table>
+<div class="f"><b>Exemple</b> · stagiaire en cabinet d'audit, grand livre de 48 000 écritures<br>L'outil repère 37 écritures manuelles passées le 31 décembre après 20 h, aux montants ronds, sur le compte 706 Services vendus.<br>Le stagiaire demande les factures et les bons de livraison, vérifie que les prestations ont bien eu lieu avant la clôture (séparation des exercices), puis documente : 34 écritures justifiées, 3 sans justificatif, signalées au chef de mission.</div>
+<p><b>Pièges fréquents</b> : conclure sur la seule sortie de l'IA sans éléments probants suffisants et appropriés (ISA 500) ; norme ou paragraphe inventé ; données du client confiées à un outil non autorisé par le cabinet, au mépris du secret professionnel.</p>
+<div class="tip"><b>À retenir</b> L'IA cible les zones à risque ; l'auditeur obtient les éléments probants, documente et forme son opinion.</div>`]);
+
+COURS.cdg.unshift(["L'IA dans le métier de contrôleur de gestion",`
+<p>Le contrôleur de gestion passe beaucoup de temps à préparer des chiffres et des commentaires. L'IA accélère cette préparation ; la valeur du contrôleur reste dans l'explication des écarts et le dialogue avec les opérationnels.</p>
+<table><tr><th>Tâche</th><th>Ce que l'IA apporte</th><th>Ce que tu vérifies</th></tr>
+<tr><td>Prévisions budgétaires</td><td>Prévision du chiffre d'affaires et des charges à partir de l'historique, saisonnalité</td><td>Les hypothèses, avec les responsables commerciaux et opérationnels ; les années exceptionnelles</td></tr>
+<tr><td>Analyse des écarts</td><td>Calcul des écarts (prix, quantités) et premier commentaire</td><td>Le calcul, le sens de l'écart (favorable ou défavorable) et sa vraie cause</td></tr>
+<tr><td>Tableau de bord</td><td>Proposition d'indicateurs et de mise en forme</td><td>Le choix de quelques indicateurs utiles aux décisions</td></tr>
+<tr><td>Calcul des coûts</td><td>Répartition des charges indirectes, simulations</td><td>Les clés de répartition retenues</td></tr></table>
+<div class="f"><b>Exemple</b> · contrôleur de gestion junior, écart sur matières pour 1 000 produits<br>Standard : 2 000 kg à 1 500 = 3 000 000. Réel : 2 200 kg à 1 400 = 3 080 000. Écart global : 80 000 défavorable.<br>Commentaire de l'IA : « écart défavorable dû à la hausse des prix ». Faux.<br>Écart sur prix : (1 400 − 1 500) × 2 200 = −220 000, <b>favorable</b>. Écart sur quantité : (2 200 − 2 000) × 1 500 = 300 000, <b>défavorable</b>. Le vrai sujet est la surconsommation de matière, à expliquer avec l'atelier.</div>
+<p><b>Pièges fréquents</b> : inversion favorable / défavorable, prévision qui prolonge une année exceptionnelle, commentaire générique qui n'explique rien, tableau de bord surchargé.</p>
+<div class="tip"><b>À retenir</b> L'IA calcule et rédige un premier jet ; le contrôleur vérifie le sens des écarts, en trouve la cause avec les opérationnels et défend ses chiffres.</div>`]);
+
+COURS.ifrs.unshift(["L'IA dans le travail en normes IFRS",`
+<p>Les normes IFRS demandent de lire beaucoup de contrats et de suivre une réglementation qui évolue. L'IA aide à repérer l'information et à préparer les calculs ; les jugements comptables restent ceux du professionnel.</p>
+<table><tr><th>Tâche</th><th>Ce que l'IA apporte</th><th>Ce que tu vérifies</th></tr>
+<tr><td>Lecture de contrats</td><td>Repérage des éléments utiles : durée d'un bail, loyers, options de renouvellement ou d'achat (IFRS 16), obligations de prestation (IFRS 15)</td><td>Les clauses dans le contrat, et le jugement : une option est-elle raisonnablement certaine d'être exercée ?</td></tr>
+<tr><td>Passage SYSCOHADA → IFRS</td><td>Liste des retraitements possibles pour des comptes consolidés</td><td>Chaque retraitement dans la norme concernée</td></tr>
+<tr><td>Calculs</td><td>Tableau de la dette locative, actualisations, échéanciers</td><td>Le résultat, recalculé</td></tr>
+<tr><td>Veille</td><td>Résumé d'une nouvelle norme ou d'un amendement</td><td>Le contenu et la date d'application sur les publications officielles de l'IASB</td></tr></table>
+<div class="f"><b>Exemple</b> · graduate dans une filiale de groupe, contrat de location<br>Bail de 5 ans, loyer annuel de 1 200 000 payé en fin d'année, taux d'actualisation 8 %.<br>L'IA retient une dette locative de 6 000 000 : elle a additionné les loyers sans les actualiser.<br>Calcul juste : 1 200 000 × [1 − 1,08<sup>−5</sup>] / 0,08 = <b>4 791 252</b> (dette locative et, ici, droit d'utilisation à l'origine).</div>
+<p><b>Pièges fréquents</b> : règles d'une norme remplacée (IAS 17 au lieu d'IFRS 16, IAS 1 au lieu d'IFRS 18 à partir de 2027), confusion avec les normes américaines (US GAAP), date d'application erronée.</p>
+<div class="tip"><b>À retenir</b> L'IA repère les clauses et prépare les calculs ; le professionnel lit la norme, porte les jugements et les documente.</div>`]);
+
+iaQ('audit',
+["L'IA repère 37 écritures manuelles passées le 31 décembre tard le soir. Que fait l'auditeur ?",["Il examine les justificatifs et documente ses conclusions","Il conclut à une fraude","Il les ignore","Il demande à l'IA de les corriger"],0,"Une écriture repérée n'est pas une anomalie prouvée : l'auditeur obtient les justificatifs, vérifie la séparation des exercices et documente.",2],
+["Pourquoi l'analyse de 100 % des écritures par l'IA ne suffit-elle pas pour conclure ?",["L'auditeur doit obtenir des éléments probants suffisants et appropriés sur ce qui a été repéré (ISA 500)","L'IA ne sait pas lire les chiffres","L'IA est interdite en audit","Il faut toujours un échantillon de 10 %"],0,"L'IA cible les risques ; les éléments probants (factures, confirmations, contrats) restent à obtenir et à apprécier par l'auditeur.",2]);
+iaQ('cdg',
+["Standard : 2 000 kg à 1 500 ; réel : 2 200 kg à 1 400. L'IA écrit « écart défavorable dû à la hausse des prix ». Qu'en penses-tu ?",["Faux : le prix a baissé (écart favorable de 220 000) ; c'est la surconsommation qui coûte 300 000","C'est juste","Faux : il n'y a aucun écart","Juste, mais l'écart est de 300 000"],0,"Écart sur prix : (1 400 − 1 500) × 2 200 = −220 000, favorable. Écart sur quantité : 200 kg × 1 500 = 300 000, défavorable. Total : 80 000 défavorable.",2],
+["L'IA propose un tableau de bord de 40 indicateurs pour un chef d'atelier. Quel est le bon réflexe ?",["Garder les quelques indicateurs utiles à ses décisions","Tout garder","Supprimer tous les indicateurs financiers","En ajouter d'autres"],0,"Un tableau de bord sert à décider : peu d'indicateurs, choisis avec le responsable.",2]);
+iaQ('ifrs',
+["Bail de 5 ans, loyer annuel de 1 200 000 payé en fin d'année, taux 8 %. L'IA retient une dette locative de 6 000 000. Est-ce correct ?",["Non : la dette est la valeur actualisée des loyers, soit 4 791 252","Oui","Non : 1 200 000","Non : 6 480 000"],0,"IFRS 16 : dette locative = loyers actualisés. 1 200 000 × [1 − 1,08^−5] / 0,08 = 4 791 252.",2],
+["Un contrat de location prévoit une option de renouvellement. Qui décide si elle est « raisonnablement certaine » d'être exercée ?",["Le professionnel, par un jugement documenté","L'IA","Le bailleur","Personne : on l'ignore toujours"],0,"C'est un jugement comptable : l'IA peut repérer la clause, mais l'appréciation et sa justification reviennent au professionnel.",2]);
+
+/* V2 – blocs « L'IA dans ce métier » (étape 52 : Droit OHADA, Paie, Trésorerie), en première fiche */
+IA_FIRST.push('droit','paie','treso');
+COURS.droit.unshift(["L'IA dans le travail juridique OHADA",`
+<p>Dans un service juridique ou un cabinet, l'IA aide à lire, résumer et préparer les documents de la vie des sociétés. Mais elle connaît souvent mieux le droit français que le droit OHADA : chaque règle se vérifie dans l'Acte uniforme concerné.</p>
+<table><tr><th>Tâche</th><th>Ce que l'IA apporte</th><th>Ce que tu vérifies</th></tr>
+<tr><td>Lecture des statuts et des PV</td><td>Résumé, repérage des clauses importantes (agrément, pouvoirs du gérant, quorum, majorités)</td><td>Les clauses elles-mêmes, et leur conformité à l'AUSCGIE</td></tr>
+<tr><td>Assemblées générales</td><td>Premier jet de la convocation, de l'ordre du jour, du procès-verbal d'approbation des comptes</td><td>Les délais, les mentions obligatoires, les majorités, les montants</td></tr>
+<tr><td>Dossiers de formalités</td><td>Liste des pièces pour une immatriculation ou une modification au RCCM</td><td>Chaque pièce, auprès du greffe ou du guichet compétent</td></tr>
+<tr><td>Recherche</td><td>Explication d'une notion, comparaison des formes de sociétés</td><td>L'Acte uniforme et, le cas échéant, la jurisprudence de la CCJA</td></tr></table>
+<div class="f"><b>Exemple</b> · stagiaire au service juridique, PV d'assemblée d'une SARL<br>Bénéfice de 10 000 000, capital de 5 000 000, aucune réserve légale constituée.<br>L'IA propose une dotation de 500 000 (5 % du bénéfice) : c'est la règle française.<br>Règle OHADA (AUSCGIE, art. 346 pour la SARL) : au moins 1/10e du bénéfice, jusqu'à ce que la réserve atteigne 1/5e du capital. Dotation : 10 % × 10 000 000 = <b>1 000 000</b>, ce qui atteint juste le plafond de 20 % × 5 000 000.</div>
+<p><b>Pièges fréquents</b> : règles du droit français (réserve légale de 5 %, capital minimum, délais), articles d'avant la révision de l'AUSCGIE de 2014, arrêt ou article inventé.</p>
+<div class="tip"><b>À retenir</b> L'IA prépare les documents ; le juriste vérifie chaque règle dans l'Acte uniforme et chaque montant dans les comptes.</div>`]);
+
+COURS.paie.unshift(["L'IA dans le métier de gestionnaire de paie",`
+<p>La paie manipule les données les plus sensibles de l'entreprise : salaires, situation familiale, absences. L'IA y est utile pour contrôler et expliquer, à condition de rester dans les <b>outils validés par l'employeur</b> (par exemple les contrôles intégrés au logiciel de paie), jamais dans un outil public.</p>
+<table><tr><th>Tâche</th><th>Ce que l'IA apporte</th><th>Ce que tu vérifies</th></tr>
+<tr><td>Contrôle des bulletins</td><td>Comparaison d'un mois sur l'autre, alerte sur les variations fortes, les oublis (prime d'ancienneté, heures supplémentaires)</td><td>La cause de chaque alerte, avec les justificatifs (bons d'heures, avenants, absences)</td></tr>
+<tr><td>Questions des salariés</td><td>Premier jet d'une explication de bulletin</td><td>Le contenu, et qu'aucune donnée d'un autre salarié n'apparaisse</td></tr>
+<tr><td>Taux et barèmes</td><td>Rappel des cotisations et de l'ITS</td><td>Les taux CNPS, les plafonds, le barème ITS et le SMIG dans les textes en vigueur</td></tr>
+<tr><td>Écritures de paie</td><td>Proposition de l'écriture de centralisation</td><td>Les comptes (661, 664, 422, 431, 447) et l'équilibre débit / crédit</td></tr></table>
+<div class="f"><b>Exemple</b> · gestionnaire de paie junior, contrôle avant validation<br>L'outil de contrôle du logiciel de paie signale qu'un net à payer passe de 420 000 à 567 000 (+35 %).<br>La gestionnaire vérifie : 20 heures supplémentaires saisies, mais le bon d'heures signé n'en mentionne que 12. Elle corrige la saisie avant de valider la paie.</div>
+<p><b>Pièges fréquents</b> : taux d'un autre pays ou d'une année passée, cotisation calculée sans plafond, et surtout bulletins ou fichiers de salaires collés dans un outil public.</p>
+<div class="tip"><b>À retenir</b> En paie, l'IA ne travaille que dans les outils de l'entreprise ; elle signale les anomalies, le gestionnaire en trouve la cause et valide.</div>`]);
+
+COURS.treso.unshift(["L'IA dans le métier de trésorier",`
+<p>Le trésorier doit savoir, chaque jour, de combien d'argent l'entreprise dispose et disposera. L'IA aide à prévoir et à rapprocher ; les décisions de financement et de placement restent les siennes.</p>
+<table><tr><th>Tâche</th><th>Ce que l'IA apporte</th><th>Ce que tu vérifies</th></tr>
+<tr><td>Prévision de trésorerie</td><td>Prévision des encaissements et décaissements à partir de l'historique</td><td>Les échéances ponctuelles connues : impôts (le 15), acomptes d'IS, emprunts, gros contrats</td></tr>
+<tr><td>Rapprochement bancaire</td><td>Correspondance entre relevés et comptes de banque</td><td>Les suspens restants, et les écritures à passer</td></tr>
+<tr><td>Suivi des encaissements</td><td>Liste des clients en retard, priorités, premier jet de relance</td><td>Le choix commercial : qui relancer, comment</td></tr>
+<tr><td>Offres bancaires</td><td>Tableau comparatif des conditions (taux, commissions, agios)</td><td>Les conditions réelles proposées, à négocier</td></tr></table>
+<div class="f"><b>Exemple</b> · trésorier junior, prévision de fin juin<br>Solde de début de mois : 12 000 000. L'IA prolonge la moyenne des 6 derniers mois : encaissements 45 000 000, décaissements 50 000 000, solde prévu <b>+7 000 000</b>.<br>Elle oublie deux échéances ponctuelles : l'échéance trimestrielle d'un emprunt (8 000 000) et l'acompte d'IS du 15 juin (1 770 000).<br>Solde réellement prévu : 7 000 000 − 9 770 000 = <b>−2 770 000</b>. Le trésorier négocie un découvert avant l'échéance, pas après.</div>
+<p><b>Pièges fréquents</b> : moyennes qui lissent des échéances ponctuelles, conditions bancaires ou taux périmés, encaissements prévus mais jamais confirmés.</p>
+<div class="tip"><b>À retenir</b> L'IA prévoit à partir du passé ; le trésorier ajoute ce qu'il sait de l'avenir, anticipe les besoins et décide.</div>`]);
+
+iaQ('droit',
+["SARL OHADA : bénéfice de 10 000 000, capital de 5 000 000, aucune réserve légale. L'IA propose une dotation de 500 000 (5 %). Est-ce correct ?",["Non : au moins 1/10e, soit 1 000 000, jusqu'à 1/5e du capital","Oui","Non : 2 000 000","Non : aucune dotation n'est obligatoire"],0,"AUSCGIE : 10 % du bénéfice jusqu'à ce que la réserve atteigne 20 % du capital (ici 1 000 000). Les 5 % sont la règle française.",2],
+["L'IA cite un arrêt de la CCJA pour appuyer une position. Que fais-tu ?",["Je vérifie que l'arrêt existe et ce qu'il dit vraiment","Je le cite tel quel","Je le cite si l'IA paraît sûre","Je demande un deuxième arrêt à l'IA"],0,"Une décision de justice peut être inventée ou mal résumée : on la retrouve et on la lit.",2]);
+iaQ('paie',
+["Le net d'un salarié passe de 420 000 à 567 000 d'un mois sur l'autre et l'outil de contrôle le signale. Que fais-tu ?",["Je cherche la cause (heures supplémentaires, rappel, prime) avec les justificatifs avant de valider","Je valide : c'est forcément juste","J'annule toute la paie","Je ramène le net au mois précédent"],0,"Une alerte n'est ni une erreur ni une validation : on remonte aux justificatifs (bons d'heures, avenants) avant de valider.",2],
+["Pour vérifier une méthode de calcul de cotisations avec une IA publique, que peux-tu lui donner ?",["Un salaire fictif, sans nom","Le bulletin réel du salarié","Le fichier de paie du mois","Le nom et le matricule CNPS du salarié"],0,"Les données de paie sont personnelles et confidentielles : seule une situation fictive peut sortir de l'entreprise.",2]);
+iaQ('treso',
+["Prévision de l'IA pour fin juin : +7 000 000. Elle a oublié une échéance trimestrielle d'emprunt de 8 000 000 et un acompte d'IS de 1 770 000. Quel est le solde réellement prévu ?",["−2 770 000","+7 000 000","−1 000 000","+15 000 000"],0,"7 000 000 − 8 000 000 − 1 770 000 = −2 770 000 : un découvert à négocier à l'avance.",2],
+["Pourquoi une prévision de trésorerie fondée sur des moyennes mensuelles peut-elle être dangereuse ?",["Elle lisse les échéances ponctuelles (impôts, emprunts) et peut masquer un découvert","Elle est toujours trop prudente","Elle est interdite","Elle oublie tous les encaissements"],0,"Une échéance trimestrielle ou annuelle disparaît dans une moyenne : le trésorier doit l'ajouter lui-même.",2]);
+
+/* V2 – étape 53 : atelier « Repère l'erreur de l'IA » et « Améliore ce prompt » (module IA & Finance) */
+const iaBot = t => `<div class="iabot"><b>🤖 Réponse de l'IA</b><div>${t}</div></div><p style="margin:10px 0 0;font-weight:600">Quelle est l'erreur ?</p>`;
+const IA_ERREURS = [
+ // Comptabilité
+ {mod:'compta', q:iaBot("Vente de marchandises à crédit, 2 000 000 HT, TVA 18 % :<br>D 411 Clients 2 360 000<br>C 707 Ventes de marchandises 2 000 000<br>C 44571 TVA collectée 360 000"), o:["Les comptes 707 et 44571 viennent du plan comptable français : en SYSCOHADA, 701 et 4431","Le montant de la TVA est faux","Le client aurait dû être crédité","Il n'y a pas d'erreur"], a:0, e:"Montants justes, comptes faux. SYSCOHADA : D 411 2 360 000 / C 701 Ventes de marchandises 2 000 000 / C 4431 TVA facturée sur ventes 360 000."},
+ {mod:'compta', q:iaBot("Achat d'un ordinateur de 900 000 HT pour le service comptable, à crédit :<br>D 6055 Fournitures de bureau 900 000<br>D 4452 TVA récupérable sur achats 162 000<br>C 401 Fournisseurs 1 062 000"), o:["Un ordinateur durable est une immobilisation : D 2442 Matériel informatique et D 4451 TVA sur immobilisations","La TVA devrait être de 180 000","Le fournisseur devrait être débité","Il manque le compte 571"], a:0, e:"Un bien utilisé durablement s'immobilise : D 2442 900 000 / D 4451 TVA récupérable sur immobilisations 162 000 / C 481 Fournisseurs d'investissements 1 062 000. Il sera ensuite amorti."},
+ {mod:'compta', q:iaBot("Facture : 3 articles à 125 000 HT = 375 000 HT. TVA 18 % = 67 500. Total TTC = 432 500."), o:["Le total TTC est faux : 375 000 + 67 500 = 442 500","La TVA est fausse","Le total HT est faux","Il n'y a pas d'erreur"], a:0, e:"Le HT et la TVA sont justes, mais l'addition est fausse : 442 500. Une IA générative peut se tromper dans un calcul simple : on recalcule toujours."},
+ {mod:'compta', q:iaBot("Client douteux : créance de 590 000 TTC (500 000 HT), perte probable de 50 %. Dotation à la dépréciation : 50 % × 590 000 = 295 000."), o:["La dépréciation se calcule sur le HT : 50 % × 500 000 = 250 000","Il faut déprécier 100 %","Il faut déprécier 590 000","Il n'y a pas d'erreur"], a:0, e:"La TVA n'est pas une perte pour l'entreprise tant que la créance n'est pas définitivement irrécouvrable : la dépréciation porte sur le HT, soit 250 000."},
+ // Finance
+ {mod:'finance', q:iaBot("Capitaux propres 40 000 000, dettes financières 20 000 000, actif immobilisé 50 000 000. Fonds de roulement = capitaux propres − actif immobilisé = −10 000 000 : l'entreprise est en danger."), o:["Les dettes financières sont aussi des ressources stables : FR = 60 000 000 − 50 000 000 = +10 000 000","Le FR se calcule avec l'actif circulant uniquement","Le FR est de −30 000 000","Il n'y a pas d'erreur"], a:0, e:"FR = ressources stables (capitaux propres + dettes financières) − emplois stables. Ici +10 000 000 : la conclusion de l'IA est fausse."},
+ {mod:'finance', q:iaBot("Le projet A a une VAN positive au taux de 10 %. Son TRI est donc inférieur à 10 %."), o:["C'est l'inverse : une VAN positive à 10 % signifie un TRI supérieur à 10 %","Le TRI est toujours égal à 10 %","La VAN et le TRI n'ont aucun lien","Il n'y a pas d'erreur"], a:0, e:"Le TRI est le taux qui annule la VAN. Si la VAN est encore positive à 10 %, le taux qui l'annule est plus élevé."},
+ {mod:'finance', q:iaBot("Emprunt de 10 000 000 à 10 % sur 2 ans, remboursé par annuités constantes : annuité = (10 000 000 + 1 000 000) / 2 = 5 500 000."), o:["La formule est fausse : annuité = 10 000 000 × 0,10 / (1 − 1,10⁻²) = 5 761 905","L'annuité est de 6 000 000","L'annuité est de 5 000 000","Il n'y a pas d'erreur"], a:0, e:"Annuité constante = capital × i / (1 − (1 + i)⁻ⁿ) = 5 761 905. L'IA a oublié les intérêts de la 2e année et le calcul actuariel."},
+ {mod:'finance', q:iaBot("Le cours de l'action Société X à la BRVM est aujourd'hui de 15 250 FCFA : c'est le bon moment pour acheter."), o:["L'IA ne connaît pas le cours du jour : il se vérifie sur les publications officielles de la BRVM, et la décision reste à l'analyste","Le cours est forcément plus élevé","La BRVM ne cote pas d'actions","Il n'y a pas d'erreur"], a:0, e:"Une IA générative n'a pas les données de marché en temps réel, sauf outil spécialement connecté. Et un conseil d'achat ne se délègue pas."},
+ // Fiscalité
+ {mod:'fisc', q:iaBot("En Côte d'Ivoire, le taux normal de TVA est de 20 %."), o:["Le taux normal ivoirien est de 18 % (CGI 2026, art. 359) ; 20 % est le taux français","Le taux est de 9 %","Il n'y a pas de TVA en Côte d'Ivoire","Il n'y a pas d'erreur"], a:0, e:"18 % au taux normal, 9 % au taux réduit. Les IA mélangent souvent les pays."},
+ {mod:'fisc', q:iaBot("Une société ivoirienne en perte cette année ne paie aucun impôt sur les bénéfices."), o:["Elle reste redevable de l'impôt minimum forfaitaire (IMF), calculé sur le chiffre d'affaires","Elle paie l'IS sur sa perte","Elle paie la TVA à la place","Il n'y a pas d'erreur"], a:0, e:"L'IMF est dû même en l'absence de bénéfice : 0,5 % du chiffre d'affaires TTC, avec un minimum (CGI 2026, art. 39 et 53)."},
+ {mod:'fisc', q:iaBot("Résultat comptable : 40 000 000. IS à 25 % = 10 000 000."), o:["L'IS se calcule sur le résultat fiscal, après réintégrations et déductions, pas sur le résultat comptable","Le taux de l'IS est de 30 % pour toutes les sociétés","L'IS se calcule sur le chiffre d'affaires","Il n'y a pas d'erreur"], a:0, e:"On passe d'abord du résultat comptable au résultat fiscal (charges non déductibles réintégrées, etc.), puis on compare avec l'IMF."},
+ {mod:'fisc', q:iaBot("Les amendes et pénalités payées à l'administration fiscale sont des charges déductibles du résultat fiscal."), o:["Elles ne sont pas déductibles : on les réintègre au résultat fiscal","Elles sont déductibles à 50 %","Elles se déduisent de la TVA","Il n'y a pas d'erreur"], a:0, e:"Amendes et pénalités sont des charges non déductibles : elles se réintègrent dans le tableau de passage au résultat fiscal."},
+ // Audit
+ {mod:'audit', q:iaBot("J'ai analysé 100 % des écritures et je n'ai trouvé aucune anomalie : vous pouvez émettre une opinion sans réserve."), o:["L'absence d'alerte ne remplace pas les éléments probants ni les autres procédures : l'opinion reste le jugement de l'auditeur","L'opinion doit être avec réserve","Il fallait analyser un échantillon","Il n'y a pas d'erreur"], a:0, e:"L'outil cible des risques. L'auditeur doit obtenir des éléments probants suffisants et appropriés (ISA 500) sur toutes les assertions avant de conclure."},
+ {mod:'audit', q:iaBot("Selon ISA 240, l'auditeur est responsable de la prévention des fraudes dans l'entreprise."), o:["La prévention et la détection des fraudes incombent d'abord à la direction ; l'auditeur cherche une assurance raisonnable sur l'absence d'anomalies significatives","L'auditeur doit garantir l'absence totale de fraude","ISA 240 traite de la documentation","Il n'y a pas d'erreur"], a:0, e:"ISA 240 : la direction et le gouvernement d'entreprise répondent de la prévention ; l'auditeur tient compte du risque de fraude dans son assurance raisonnable."},
+ {mod:'audit', q:iaBot("Le seuil de signification est toujours fixé à 5 % du total du bilan."), o:["Le seuil relève du jugement de l'auditeur : le repère et le pourcentage dépendent de l'entité (ISA 320)","Il est toujours de 1 % du chiffre d'affaires","Il n'y a pas de seuil en audit","Il n'y a pas d'erreur"], a:0, e:"ISA 320 : l'auditeur choisit un repère adapté (résultat, chiffre d'affaires, total du bilan…) et un pourcentage, puis documente son choix."},
+ {mod:'audit', q:iaBot("Inutile de documenter vos travaux : l'outil d'IA conserve l'historique de la conversation."), o:["Le dossier de travail doit montrer les travaux faits, les éléments obtenus et les conclusions (ISA 230) ; un historique de conversation ne suffit pas","Seule la conclusion est à documenter","La documentation est facultative pour les stagiaires","Il n'y a pas d'erreur"], a:0, e:"ISA 230 : un auditeur expérimenté qui reprend le dossier doit comprendre la nature, l'étendue et les résultats des travaux."},
+ // Contrôle de gestion
+ {mod:'cdg', q:iaBot("Chiffre d'affaires 100 000 000, charges variables 60 000 000, charges fixes 30 000 000. Seuil de rentabilité = 30 000 000 / 60 % = 50 000 000."), o:["Il faut diviser par le taux de marge sur coût variable (40 %) : seuil = 75 000 000","Le seuil est de 30 000 000","Le seuil est de 90 000 000","Il n'y a pas d'erreur"], a:0, e:"Marge sur coût variable = 40 000 000, soit 40 % du chiffre d'affaires. Seuil = charges fixes / taux de MCV = 30 000 000 / 0,40 = 75 000 000."},
+ {mod:'cdg', q:iaBot("Chiffre d'affaires réel 95 000 000, budget 100 000 000 : écart favorable de 5 000 000."), o:["Un chiffre d'affaires inférieur au budget donne un écart défavorable","L'écart est de 95 000 000","Il n'y a pas d'écart","Il n'y a pas d'erreur"], a:0, e:"Pour un produit, réel < prévu = défavorable. Pour une charge, réel < prévu = favorable. Les IA inversent souvent le sens."},
+ {mod:'cdg', q:iaBot("Le chiffre d'affaires a augmenté de 50 % en 2026 : le budget 2027 prévoit donc encore +50 %."), o:["L'IA prolonge une hausse sans en connaître la cause (gros contrat ponctuel, année exceptionnelle) : les hypothèses se valident avec les commerciaux","Il faut prévoir +100 %","Un budget ne prévoit jamais de hausse","Il n'y a pas d'erreur"], a:0, e:"Une prévision n'est pas une simple prolongation du passé : chaque hypothèse doit être expliquée et validée."},
+ {mod:'cdg', q:iaBot("Coût de revient du produit A : j'ai inclus la pénalité de retard payée à un client et l'amende de stationnement de la camionnette."), o:["Ces charges ne sont pas incorporables aux coûts : on les exclut du coût de revient","Il fallait les doubler","Il fallait aussi inclure l'IS","Il n'y a pas d'erreur"], a:0, e:"Les charges exceptionnelles ou sans lien avec l'activité normale (amendes, pénalités) sont non incorporables : elles faussent le coût du produit."},
+ // IFRS
+ {mod:'ifrs', q:iaBot("Selon IAS 17, ce bail de 5 ans est une location simple : le preneur enregistre seulement les loyers en charges."), o:["IAS 17 est remplacée par IFRS 16 depuis 2019 : le preneur comptabilise un droit d'utilisation et une dette locative (sauf exemptions)","IAS 17 s'applique encore aux baux de plus de 5 ans","Les loyers vont en immobilisation","Il n'y a pas d'erreur"], a:0, e:"Sous IFRS 16, presque tous les baux sont au bilan chez le preneur ; seuls les baux de courte durée ou de faible valeur peuvent être exemptés."},
+ {mod:'ifrs', q:iaBot("Selon IFRS 15, le chiffre d'affaires est comptabilisé au moment de l'encaissement."), o:["IFRS 15 retient le transfert du contrôle du bien ou du service au client, pas l'encaissement","Il est comptabilisé à la signature du contrat","Il est comptabilisé à la fin de l'exercice","Il n'y a pas d'erreur"], a:0, e:"Un acompte encaissé reste une dette (passif sur contrat) tant que la prestation n'est pas réalisée."},
+ {mod:'ifrs', q:iaBot("En IFRS, on peut évaluer les stocks selon la méthode LIFO (dernier entré, premier sorti)."), o:["IAS 2 interdit la méthode LIFO : CUMP ou PEPS (FIFO) seulement","LIFO est obligatoire en IFRS","LIFO est autorisée pour les banques","Il n'y a pas d'erreur"], a:0, e:"IAS 2 n'admet que le coût moyen pondéré et le premier entré, premier sorti. Le SYSCOHADA révisé interdit aussi le LIFO."},
+ {mod:'ifrs', q:iaBot("IFRS 18 s'applique depuis 2020 et a remplacé IAS 7."), o:["IFRS 18 remplace IAS 1 et s'applique aux exercices ouverts à compter du 1er janvier 2027","IFRS 18 n'existe pas","IFRS 18 remplace IFRS 16","Il n'y a pas d'erreur"], a:0, e:"IFRS 18 (présentation des états financiers) remplace IAS 1, pour les exercices ouverts à compter du 1er janvier 2027. Les dates se vérifient auprès de l'IASB."},
+ // Droit OHADA
+ {mod:'droit', q:iaBot("Le capital minimum d'une SA dans l'espace OHADA est de 1 euro."), o:["Le capital minimum d'une SA OHADA est de 10 000 000 FCFA ; 1 euro est une règle française de la SARL","Il est de 100 000 FCFA","Il n'y a pas de minimum","Il n'y a pas d'erreur"], a:0, e:"AUSCGIE : 10 000 000 FCFA minimum pour la SA. Les IA importent souvent les règles françaises."},
+ {mod:'droit', q:iaBot("Une SARL OHADA peut faire appel public à l'épargne pour financer sa croissance."), o:["L'appel public à l'épargne est réservé à la SA","Seule la SNC le peut","Toutes les sociétés le peuvent","Il n'y a pas d'erreur"], a:0, e:"Pour lever des fonds auprès du public (bourse, emprunt obligataire public), il faut une SA."},
+ {mod:'droit', q:iaBot("Le commissaire aux comptes d'une SA OHADA est nommé par l'assemblée générale ordinaire pour 3 exercices."), o:["Il est nommé pour 6 exercices par l'assemblée (2 exercices s'il est désigné dans les statuts)","Il est nommé à vie","Il est nommé chaque année","Il n'y a pas d'erreur"], a:0, e:"AUSCGIE : mandat de 6 exercices par l'AGO, 2 exercices pour le premier commissaire désigné dans les statuts."},
+ {mod:'droit', q:iaBot("Un arrêt de la CCJA peut faire l'objet d'un appel devant la Cour suprême nationale."), o:["La CCJA statue en dernier ressort : ses arrêts ont autorité de chose jugée et force exécutoire","L'appel se fait devant le tribunal de commerce","L'appel se fait devant la Cour de cassation française","Il n'y a pas d'erreur"], a:0, e:"Traité OHADA : les arrêts de la CCJA ont l'autorité de la chose jugée et la force exécutoire dans tous les États membres."},
+ // Paie
+ {mod:'paie', q:iaBot("Écriture de paie : D 661 Rémunérations 800 000 / C 431 Sécurité sociale (cotisations salariales et ITS) 150 000 / C 422 Personnel, rémunérations dues 650 000."), o:["L'ITS retenu va au 447 État, impôts retenus à la source ; le 431 ne reçoit que les cotisations sociales","Le net doit aller au 401","Le brut se crédite au 661","Il n'y a pas d'erreur"], a:0, e:"Deux organismes, deux comptes : CNPS au 431, ITS au 447. Le net à payer reste au 422."},
+ {mod:'paie', q:iaBot("Net à payer = salaire brut + cotisations salariales."), o:["Net = brut − cotisations salariales − ITS retenu (± autres éléments)","Net = brut × 2","Net = brut + ITS","Il n'y a pas d'erreur"], a:0, e:"Les cotisations salariales et l'ITS sont retenus sur le brut : ils diminuent le net."},
+ {mod:'paie', q:iaBot("Les cotisations patronales CNPS sont retenues sur le salaire du salarié."), o:["Les cotisations patronales sont à la charge de l'employeur, en plus du brut (D 664 Charges sociales)","Elles sont payées par l'État","Elles remplacent l'ITS","Il n'y a pas d'erreur"], a:0, e:"Le salarié supporte les cotisations salariales ; l'employeur paie en plus les cotisations patronales, qui sont une charge de l'entreprise."},
+ {mod:'paie', q:iaBot("En Côte d'Ivoire, le salarié acquiert 2,5 jours ouvrables de congé payé par mois de travail."), o:["C'est 2,2 jours ouvrables par mois en Côte d'Ivoire ; 2,5 jours est la règle française","C'est 1 jour par mois","Il n'y a pas de congés payés","Il n'y a pas d'erreur"], a:0, e:"2,2 jours ouvrables par mois de travail effectif, soit 26,4 jours par an, avec des jours supplémentaires selon l'ancienneté et la situation."},
+ // Trésorerie
+ {mod:'treso', q:iaBot("Rapprochement bancaire : le chèque de 300 000 émis le 29 et pas encore débité par la banque doit être enregistré dans la comptabilité de l'entreprise."), o:["Il est déjà en comptabilité : c'est un décalage côté banque, qui se traite dans l'état de rapprochement, sans écriture","Il faut l'enregistrer deux fois","Il faut l'annuler","Il n'y a pas d'erreur"], a:0, e:"On ne passe des écritures que pour ce que la banque connaît et pas l'entreprise (agios, virements reçus…). Le chèque émis attend simplement d'être débité."},
+ {mod:'treso', q:iaBot("Les agios et frais bancaires figurant sur le relevé n'ont pas à être comptabilisés par l'entreprise."), o:["Ils doivent être enregistrés par l'entreprise : ce sont des charges (frais bancaires, intérêts) qu'elle ne connaissait pas","Ils sont à la charge de la banque","Ils se déduisent de la TVA","Il n'y a pas d'erreur"], a:0, e:"Ce que la banque a enregistré et pas l'entreprise donne lieu à une écriture dans les comptes de l'entreprise."},
+ {mod:'treso', q:iaBot("Découvert de 3 000 000 pendant 20 jours à 12 % : intérêts = 3 000 000 × 12 % = 360 000."), o:["Le taux est annuel : 3 000 000 × 12 % × 20 / 360 = 20 000","Les intérêts sont de 36 000","Il n'y a pas d'intérêts sur un découvert","Il n'y a pas d'erreur"], a:0, e:"Un taux bancaire est annuel : on le proratise sur la durée réelle (ici 20 jours sur une année de 360 jours)."},
+ {mod:'treso', q:iaBot("Placer tout l'excédent de trésorerie sur un compte à terme de 12 mois est toujours la meilleure solution."), o:["Cela dépend des besoins prévus : un placement bloqué peut manquer au moment d'une échéance (impôts, paie, emprunt)","Il faut toujours tout laisser sur le compte courant","Les placements sont interdits aux entreprises","Il n'y a pas d'erreur"], a:0, e:"Le trésorier aligne la durée des placements sur la prévision de trésorerie : rendement, mais aussi disponibilité."}
+];
+const iaPr = t => `<div class="iabot" style="border-style:dashed"><b>✍️ Demande de départ</b><div>« ${t} »</div></div>`;
+const IA_PROMPTS = [
+ {q:iaPr("Fais l'écriture d'une facture.")+"<p style='margin:10px 0 0;font-weight:600'>Quelle version est la meilleure ?</p>", o:["« Tu es comptable en Côte d'Ivoire (SYSCOHADA révisé). Passe l'écriture d'une facture de vente à crédit de 1 500 000 HT, TVA 18 %, dans un tableau Compte / Libellé / Débit / Crédit, et signale tout point douteux. »","« Fais l'écriture d'une facture, s'il te plaît, c'est urgent. »","« Fais l'écriture d'une facture selon les normes comptables. »","« Fais-moi toutes les écritures possibles d'une facture. »"], a:0, e:"Rôle, contexte (pays, référentiel), données chiffrées, format et contraintes : la réponse sera précise et facile à contrôler."},
+ {q:iaPr("Calcule l'ITS de Konan Yao, salaire de 650 000, marié, 2 enfants.")+"<p style='margin:10px 0 0;font-weight:600'>Quel est le principal problème ?</p>", o:["Elle contient le nom et la situation d'un vrai salarié : on utilise un cas fictif","Elle est trop courte","Elle n'est pas assez polie","Elle devrait être en anglais"], a:0, e:"Une donnée de paie nominative ne sort pas de l'entreprise. Version correcte : « Explique-moi la méthode de calcul de l'ITS en Côte d'Ivoire (CGI 2026) pour un salarié fictif marié avec 2 enfants et un salaire de 650 000. »"},
+ {q:iaPr("Explique IFRS 16.")+"<p style='margin:10px 0 0;font-weight:600'>Tu prépares un entretien de Graduate Programme. Quelle version est la meilleure ?</p>", o:["« Tu es formateur en normes IFRS. Explique IFRS 16 à un jeune diplômé en 10 lignes, avec un exemple chiffré fictif, puis pose-moi 3 questions pour vérifier que j'ai compris. »","« Explique IFRS 16 en détail. »","« Donne-moi tout le texte d'IFRS 16. »","« IFRS 16 ? »"], a:0, e:"Préciser le public, la longueur, un exemple et un auto-test transforme l'IA en partenaire de révision."},
+ {q:iaPr("Donne-moi le taux de TVA.")+"<p style='margin:10px 0 0;font-weight:600'>Que faut-il ajouter en priorité ?</p>", o:["Le pays et l'année (« Côte d'Ivoire, CGI 2026 ») et la demande de citer l'article, à vérifier ensuite","Un ton plus ferme","Le nom de l'entreprise","Rien : la question est claire"], a:0, e:"Sans pays ni année, l'IA peut répondre avec le taux d'un autre pays ou d'une ancienne loi. Et l'article cité se vérifie dans le CGI."},
+ {q:iaPr("Analyse ce bilan : [bilan non publié d'un client du cabinet, collé en entier]")+"<p style='margin:10px 0 0;font-weight:600'>Quel est le principal problème ?</p>", o:["Des données confidentielles d'un client sont envoyées dans un outil : il faut un outil autorisé par le cabinet, ou un bilan anonymisé et arrondi","Le bilan est trop long","Il manque le compte de résultat","Il faudrait demander une analyse plus courte"], a:0, e:"Secret professionnel et confidentialité d'abord. Avec un outil autorisé ou des données anonymisées, on précise ensuite les ratios attendus et le format."},
+ {q:iaPr("Fais-moi un tableau de bord.")+"<p style='margin:10px 0 0;font-weight:600'>Quelle version est la meilleure ?</p>", o:["« Propose 6 indicateurs mensuels pour le directeur commercial d'une société de distribution, qui doit décider où renforcer son équipe de vente ; pour chacun : définition, calcul, seuil d'alerte. »","« Fais un tableau de bord complet avec le plus d'indicateurs possible. »","« Fais un joli tableau de bord en couleurs. »","« Fais un tableau de bord comme les grandes entreprises. »"], a:0, e:"Un tableau de bord sert un destinataire et une décision : on le dit à l'IA, et on limite le nombre d'indicateurs."},
+ {q:iaPr("Résume ce contrat de location.")+"<p style='margin:10px 0 0;font-weight:600'>Quelle version est la meilleure pour appliquer IFRS 16 ?</p>", o:["« Extrais de ce contrat (données anonymisées) la durée, les loyers et leur échéance, les options de renouvellement, d'achat ou de résiliation, dans un tableau, en citant le numéro de chaque clause. »","« Résume ce contrat en une phrase. »","« Dis-moi si ce contrat est bon. »","« Traduis ce contrat en anglais. »"], a:0, e:"Demander les éléments précis dont la norme a besoin, avec les numéros de clauses, permet de vérifier chaque information dans le contrat."},
+ {q:iaPr("Est-ce que cette écriture est juste ?")+"<p style='margin:10px 0 0;font-weight:600'>Que manque-t-il ?</p>", o:["L'écriture elle-même, l'opération qu'elle traduit, le référentiel (SYSCOHADA révisé) et la demande de justifier chaque compte","Rien, l'IA devinera","Le nom du comptable","La date du jour"], a:0, e:"Sans l'écriture ni le contexte, l'IA ne peut rien vérifier. En lui demandant de justifier chaque compte, tu peux contrôler son raisonnement."}
+];
+const IA_AT = {t:'reflexe', m:'all'};
+function atelierIA(){
+  const nE = IA_AT.m==='all' ? IA_ERREURS.length : IA_ERREURS.filter(x=>x.mod===IA_AT.m).length;
+  const tab = (k,l) => `<button class="${IA_AT.t===k?'on':''}" onclick="IA_AT.t='${k}';atelierIA()">${l}</button>`;
+  let h = `<div class="tabs" style="flex-wrap:wrap;gap:6px;margin-bottom:12px">${tab('reflexe','Bon réflexe ? ('+IA_REFLEXES.length+')')}${tab('erreur',"Repère l'erreur de l'IA ("+IA_ERREURS.length+')')}${tab('prompt','Améliore ce prompt ('+IA_PROMPTS.length+')')}</div>`;
+  if(IA_AT.t==='erreur'){
+    const chip = (k,l) => `<button class="${IA_AT.m===k?'on':''}" onclick="IA_AT.m='${k}';atelierIA()">${l}</button>`;
+    h += `<p class="tl" style="margin:0 0 8px">Chaque exercice montre une réponse d'IA plausible mais fausse. Trouve l'erreur, comme tu devras le faire au travail.</p>
+      <div class="tabs" style="flex-wrap:wrap;gap:6px;margin-bottom:12px">${chip('all','Tous')}${MODULES.filter(m=>m.id!=='ia').map(m=>chip(m.id,m.short)).join('')}</div>`;
+  }
+  $('zone').innerHTML = h + '<div id="iaZone"></div>';
+  if(IA_AT.t==='reflexe') scenario('iareflexe', IA_REFLEXES, 'iaZone');
+  else if(IA_AT.t==='prompt') startQuiz(IA_PROMPTS.map(x=>({...x})), 'iaprompt', {el:'iaZone'});
+  else startQuiz(IA_ERREURS.filter(x=>IA_AT.m==='all'||x.mod===IA_AT.m).map(x=>({...x})), IA_AT.m==='all'?'iaerreur':'iaerreur-'+IA_AT.m, {el:'iaZone', showMod:true, n: IA_AT.m==='all'?10:0});
+}
+
 /* Banque de questions indexée */
 const BANK = {}; const QBYMOD = {};
-MODULES.forEach(m=>{ QBYMOD[m.id] = QUIZ[m.id].map((a,i)=>{ const o={id:m.id+'-'+i, q:a[0], o:a[1], a:a[2], e:a[3], lv:a[4]||1, mod:m.id}; BANK[o.id]=o; return o; }); });
+MODULES.forEach(m=>{ QBYMOD[m.id] = QUIZ[m.id].map((a,i)=>{ const o={id:m.id+'-'+i, q:a[0], o:a[1], a:a[2], e:a[3], lv:a[4]||1, mod:m.id, ia:m.id==='ia'||IAQ.has(a[0])}; BANK[o.id]=o; return o; }); });
 const TOTALQ = Object.keys(BANK).length;
 
 /* =========================================================
@@ -1961,6 +2297,8 @@ const CIRCUL = [
    PARCOURS & BADGES
    ========================================================= */
 const PARCOURS = [
+ {id:'ia', ic:'🤖', name:'Finance augmentée par l\'IA', steps:[
+   {t:'cours',m:'ia'},{t:'quiz',m:'ia',min:.7},{t:'iafiches'},{t:'iaex',k:'iaerreur',min:.8},{t:'iaex',k:'iaprompt',min:.75}]},
  {id:'comptable', ic:'📒', name:'Comptable', steps:[
    {t:'cours',m:'compta'},{t:'quiz',m:'compta',min:.7},{t:'ecr',n:10},{t:'quiz',m:'fisc',min:.7},{t:'quiz',m:'paie',min:.7},{t:'cas',c:'entreprise'},{t:'cas',c:'tva'},{t:'cas',c:'regul'},{t:'cas',c:'amort'}]},
  {id:'auditeur', ic:'🔍', name:'Auditeur junior', steps:[
@@ -2014,6 +2352,15 @@ const BADGES = [
 function defaultS(){ return {xp:0,best:{},read:{},err:{},fixed:0,badges:{},streak:0,lastDay:'',defi:'',defiOk:0,quizDone:0,ecr:0,cas:{},pseudo:'',groupe:'',certs:{},cards:{},v:3}; }
 let S = defaultS();
 try{ const s = JSON.parse(localStorage.getItem(SKEY)); if(s){ S = Object.assign(defaultS(), s); if(!s.read && s.done) S.read = s.done; } }catch(e){}
+/* V2 : la fiche « L'IA dans le métier » passe en tête du cours ; on décale les fiches déjà lues pour ne pas perdre la progression */
+(function(){ S.iaFirst=S.iaFirst||{}; let ch=false;
+  IA_FIRST.forEach(m=>{ if(S.iaFirst[m]) return; const n=COURS[m].length, old={};
+    for(let i=0;i<n;i++){ old[i]=S.read[m+i]; delete S.read[m+i]; }
+    if(old[n-1]) S.read[m+'0']=1;
+    for(let i=0;i<n-1;i++) if(old[i]) S.read[m+(i+1)]=1;
+    S.iaFirst[m]=1; ch=true; });
+  if(ch) try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){}
+})();
 const $ = id => document.getElementById(id);
 const fmt = n => isFinite(n) ? Math.round(n).toLocaleString('fr-FR') : '—';
 const fmt2 = n => isFinite(n) ? n.toLocaleString('fr-FR',{maximumFractionDigits:2}) : '—';
@@ -2114,6 +2461,7 @@ const ICO = {
  droit:'<path d="M12 4v16M7 20h10M5 8h14"/><path d="M5 8l-3 6a3 3 0 0 0 6 0zM19 8l-3 6a3 3 0 0 0 6 0z"/>',
  paie:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
  treso:'<path d="M3 10l9-6 9 6"/><path d="M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',
+ ia:'<rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 16h5M2 12h3M19 12h3"/>',
  home:'<path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/>',
  reviser:'<path d="M12 3a6 6 0 0 0-4 10.5V17h8v-3.5A6 6 0 0 0 12 3z"/><path d="M9 21h6"/>',
  cas:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/>',
@@ -2148,7 +2496,7 @@ const ICO = {
  warning:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
  star:'<path d="M12 2l3 6.5 7 .9-5.2 4.8 1.4 7L12 17.8 5.8 21.2l1.4-7L2 9.4l7-.9z"/>'
 };
-const EMO = {'📒':'compta','📈':'finance','🏛️':'fisc','🔍':'audit','🎯':'cdg','🌍':'ifrs','⚖️':'droit','💼':'paie','🏦':'treso','🏪':'store','🕵️':'detective','🧾':'receipt','🎓':'cap','💯':'checkc','🔥':'flame','🌟':'star','📖':'bookopen','📝':'exam','⚡':'defi','🩹':'bandage','🏆':'trophy','🎒':'backpack','📗':'bookcheck','👑':'crown','🦅':'eye','📊':'formateur','💹':'finance','📜':'scroll','💎':'diamond'};
+const EMO = {'📒':'compta','📈':'finance','🏛️':'fisc','🔍':'audit','🎯':'cdg','🌍':'ifrs','⚖️':'droit','💼':'paie','🏦':'treso','🤖':'ia','🏪':'store','🕵️':'detective','🧾':'receipt','🎓':'cap','💯':'checkc','🔥':'flame','🌟':'star','📖':'bookopen','📝':'exam','⚡':'defi','🩹':'bandage','🏆':'trophy','🎒':'backpack','📗':'bookcheck','👑':'crown','🦅':'eye','📊':'formateur','💹':'finance','📜':'scroll','💎':'diamond'};
 const icn = e => SV(ICO[EMO[e]||e]||ICO.star);
 const LVDOT = ['','#2F7A57','#D99A3E','#B23B3B'];
 const lvl = l => `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${LVDOT[l]};margin-right:6px;vertical-align:1px"></span>`;
@@ -2161,7 +2509,7 @@ function artSvg(k){ const c=BRAND.couleurs;
    chart:`<rect x="12" y="24" width="132" height="96" rx="8" fill="#fff"/><rect x="28" y="84" width="14" height="24" rx="2" fill="${c.tertiaire}"/><rect x="50" y="70" width="14" height="38" rx="2" fill="${c.secondaire}"/><rect x="72" y="58" width="14" height="50" rx="2" fill="${c.tertiaire}"/><rect x="94" y="44" width="14" height="64" rx="2" fill="${c.principale}"/><polyline points="30,70 56,56 80,46 104,32 128,38" fill="none" stroke="${c.principale}" stroke-width="3" stroke-linecap="round"/><circle cx="124" cy="80" r="12" fill="${c.secondaire}"/><path d="M124 80V68a12 12 0 0 1 11 7z" fill="${c.principale}"/><rect x="6" y="120" width="144" height="5" rx="2" fill="${c.texte}"/>`
   };
   return `<svg class="part" viewBox="0 0 156 140" aria-hidden="true">${A[k]||A.books}</svg>`; }
-const MCOL = (()=>{ const c=BRAND.couleurs, A=[c.principale,c.principaleClaire], B=[c.texte,'#E6E8EA'], Cc=[c.secondaireFoncee,c.secondaireClaire], D=[c.tertiaireFoncee,c.tertiaireClaire]; return {compta:A,finance:B,fisc:Cc,audit:D,cdg:A,ifrs:B,droit:Cc,paie:D,treso:A}; })();
+const MCOL = (()=>{ const c=BRAND.couleurs, A=[c.principale,c.principaleClaire], B=[c.texte,'#E6E8EA'], Cc=[c.secondaireFoncee,c.secondaireClaire], D=[c.tertiaireFoncee,c.tertiaireClaire]; return {compta:A,finance:B,fisc:Cc,audit:D,cdg:A,ifrs:B,droit:Cc,paie:D,treso:A,ia:B}; })();
 const mi = (id,size) => { const c=MCOL[id]||['#B9553A','#F9E3D9']; return `<span class="mi" style="background:${c[1]};color:${c[0]}${size?`;width:${size}px;height:${size}px`:''}">${SV(ICO[id])}</span>`; };
 const NAV = [['home','Accueil'],['reviser','Réviser'],['cas','Cas pratiques'],['parcours','Parcours'],['collection','Cartes'],['exam','Examens'],['formateur','Formateur'],['profil','Profil']];
 const BNAV = [['home','Accueil'],['reviser','Réviser'],['exam','Examens'],['collection','Cartes'],['profil','Profil']];
@@ -2173,7 +2521,39 @@ function drawNav(){
 }
 let BACK={id:'home',tab:''}, NOPUSH=false, DEPTH=0;
 const isMod = id => MODULES.some(m=>m.id===id);
+/* ---------- Démo temporaire ---------- */
+const DKEY = SKEY+'-vu';
+let DEMO_NOW = (()=>{ let t=Date.now(); try{ t=Math.max(t, +localStorage.getItem(DKEY)||0); }catch(e){} return t; })();
+const demoFinMs = () => BRAND.demoFin ? new Date(BRAND.demoFin+'T23:59:59').getTime() : Infinity;
+const demoOver = () => DEMO_NOW > demoFinMs();
+function demoSeen(t){ if(!isFinite(t)) return; DEMO_NOW=Math.max(DEMO_NOW,t); try{ localStorage.setItem(DKEY, String(DEMO_NOW)); }catch(e){} if(demoOver() && cur!=='fin') go('home'); }
+if(BRAND.demoFin){ demoSeen(Date.now());
+  try{ fetch(location.href.split('#')[0], {method:'HEAD', cache:'no-store'}).then(r=>{ const d=Date.parse(r.headers.get('Date')||''); if(d) demoSeen(d); }).catch(()=>{}); }catch(e){} }
+function demoEnd(){
+  $('main').innerHTML = `<div class="card" style="max-width:560px;margin:40px auto;text-align:center">
+    <div class="bigic off" style="margin-bottom:14px">${SV(ICO.lock||ICO.trophy)}</div>
+    <h2>La période de démonstration est terminée</h2>
+    <p class="tl" style="margin-top:8px">Cette version de démonstration de ${esc(BRAND.titre)} était accessible jusqu'au <b>${new Date(BRAND.demoFin+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</b>.</p>
+    <p style="margin-top:12px">Pour continuer à utiliser l'appli avec vos équipes, contactez-nous${BRAND.contact?' :':'.'}</p>
+    ${BRAND.contact?`<p style="margin-top:6px;font-weight:600">${esc(BRAND.contact)}</p>`:''}</div>`;
+  const n=$('nav'), b=$('bnav'); if(n) n.innerHTML=''; if(b) b.style.display='none'; const c=$('calcBtn'); if(c) c.style.display='none';
+}
+/* V2 : le module IA & Finance est obligatoire avant tout le reste */
+const IA_OBLIGATOIRE = false; /* true = module IA & Finance obligatoire avant les autres (désactivé le 12/12/2026 à la demande d'Astrid) */
+const iaOK = () => coursDone('ia') && (S.best.ia||0) >= .7;
+const iaLocked = id => IA_OBLIGATOIRE && !iaOK() && ((isMod(id) && id!=='ia') || ['cas','parcours','exam','defi'].includes(id));
+function iaLockCard(){
+  const lus = COURS.ia.filter((_,i)=>S.read['ia'+i]).length, nb = COURS.ia.length, b = Math.round((S.best.ia||0)*100);
+  return `<div class="card iagate"><div style="display:flex;align-items:center;gap:12px">${mi('ia')}<h3 style="margin:0">Commence par le module IA &amp; Finance</h3></div>
+    <p style="margin:10px 0 6px">Avant les autres modules, apprends à utiliser l'IA dans ton travail : bien la questionner, repérer ses erreurs, protéger les données. Les autres modules, les cas pratiques, les parcours et les examens se débloquent quand les deux conditions sont remplies.</p>
+    <ul style="margin:6px 0 12px;padding-left:20px;line-height:1.9">
+      <li>${lus>=nb?'✓':'○'} Lire les ${nb} fiches du cours : <b>${lus} / ${nb}</b></li>
+      <li>${b>=70?'✓':'○'} Obtenir au moins <b>70 %</b> à l'application complète (toutes les questions) : meilleur score <b>${b} %</b></li></ul>
+    <div class="row"><button class="btn" onclick="go('ia','cours')">Lire le cours</button><button class="btn sec" onclick="go('ia','quiz')">Faire l'application</button></div></div>`;
+}
 function go(id, tab){
+  if(demoOver()){ cur='fin'; demoEnd(); return; }
+  if(iaLocked(id)){ cur=id; curTab=''; drawNav(); window.scrollTo(0,0); $('main').innerHTML = iaLockCard(); backBar(); return; }
   if(isMod(id) && id!==cur && !isMod(cur)) BACK={id:cur,tab:curTab};
   if(!NOPUSH && (id!==cur || (tab||'')!==curTab)){ try{ history.pushState({id,tab:tab||''},''); DEPTH++; }catch(e){} }
   NOPUSH=false;
@@ -2221,27 +2601,28 @@ function home(){
       <button class="btn" onclick="defi()">${defiFait?'Rejouer le défi':'Défi du jour'}</button>
     </div>${heroSvg()}
   </section>
+  ${IA_OBLIGATOIRE&&!iaOK()?iaLockCard():''}
   <div class="tiles">
     <div class="tile" onclick="go('profil')"><b style="color:var(--teal)">${S.streak||0}</b><span>jour${S.streak>1?'s':''} d'affilée</span></div>
     <div class="tile" onclick="go('collection')"><b style="color:var(--olive)">${Object.keys(S.cards).length}</b><span>carte${Object.keys(S.cards).length>1?'s':''} métier</span></div>
     <div class="tile" onclick="go('reviser')"><b style="color:var(--ocre-d)">${nerr}</b><span>erreur${nerr>1?'s':''} à revoir</span></div>
   </div>
   <div class="quick">
-    ${qk("go('parcours')", ico('parcours',BRAND.couleurs.principale,BRAND.couleurs.principaleClaire), 'Parcours métiers', '5 parcours')}
+    ${qk("go('parcours')", ico('parcours',BRAND.couleurs.principale,BRAND.couleurs.principaleClaire), 'Parcours métiers', PARCOURS.length+' parcours')}
     ${qk("go('cas')", ico('cas',BRAND.couleurs.secondaireFoncee,BRAND.couleurs.secondaireClaire), 'Cas pratiques', CAS_LIST.length+' mises en situation')}
-    ${qk("go('exam')", ico('exam',BRAND.couleurs.tertiaireFoncee,BRAND.couleurs.tertiaireClaire), 'Examens blancs', '15 examens')}
+    ${qk("go('exam')", ico('exam',BRAND.couleurs.tertiaireFoncee,BRAND.couleurs.tertiaireClaire), 'Examens blancs', (EXAMS.length+MODULES.length+2)+' examens')}
   </div>
   <h2 style="font-size:18px;margin:4px 0 12px">Tes modules</h2>
-  <div class="mgrid">${MODULES.map(m=>`
-    <button class="mcard" onclick="go('${m.id}')">
-      ${mi(m.id)}<b>${m.name}</b>
+  <div class="mgrid">${[...MODULES].sort((a,b)=>(b.id==='ia')-(a.id==='ia')).map(m=>`
+    <button class="mcard${iaLocked(m.id)?' lock':''}" onclick="go('${m.id}')">
+      ${mi(m.id)}<b>${iaLocked(m.id)?'🔒 ':''}${m.name}</b>
       <div class="prog"><i style="width:${pct(m.id)}%;background:${MCOL[m.id][0]}"></i></div>
       <span class="tl">${pct(m.id)} % à l'application · ${QBYMOD[m.id].length} questions</span>
     </button>`).join('')}
-  </div>${BRAND.mention?`<p class="tl" style="text-align:center;margin-top:24px">${esc(BRAND.mention)}</p>`:''}`;
+  </div>${BRAND.mention?`<p class="tl" style="text-align:center;margin-top:24px">${esc(BRAND.mention)}</p>`:''}${BRAND.demoFin?`<p class="tl" style="text-align:center;margin-top:12px">Version de démonstration, accessible jusqu'au ${new Date(BRAND.demoFin+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}.</p>`:''}`;
 }
 
-const ATELIERS = {compta:'Atelier écritures', finance:'Calculateurs', fisc:'Calculs fiscaux', audit:'Assertions & seuil', cdg:'Calculateurs', ifrs:'SYSCOHADA ou IFRS ?', droit:'Quelle forme ?', paie:'Atelier paie', treso:'Rapprochement'};
+const ATELIERS = {compta:'Atelier écritures', finance:'Calculateurs', fisc:'Calculs fiscaux', audit:'Assertions & seuil', cdg:'Calculateurs', ifrs:'SYSCOHADA ou IFRS ?', droit:'Quelle forme ?', paie:'Atelier paie', treso:'Rapprochement', ia:'Exercices IA'};
 function module(id, tab){
   const m = MODULES.find(x=>x.id===id);
   const bl = {home:'Accueil',parcours:'Parcours',reviser:'Réviser',collection:'Collection',exam:'Examens',profil:'Profil',cas:'Cas pratiques',formateur:'Espace formateur'}[BACK.id]||'Accueil';
@@ -2251,7 +2632,7 @@ function module(id, tab){
    <div id="zone"></div>`;
   if(tab==='cours') cours(id);
   else if(tab==='quiz') quizChoice(id);
-  else ({compta:atelierCompta, finance:atelierFinance, fisc:atelierFisc, audit:atelierAudit, cdg:atelierCdg, ifrs:atelierIfrs, droit:()=>scenario('formes',FORMES,'zone'), paie:atelierPaie, treso:()=>casRappro('zone')})[id]();
+  else ({compta:atelierCompta, finance:atelierFinance, fisc:atelierFisc, audit:atelierAudit, cdg:atelierCdg, ifrs:atelierIfrs, droit:()=>scenario('formes',FORMES,'zone'), paie:atelierPaie, treso:()=>casRappro('zone'), ia:atelierIA})[id]();
 }
 /* ---------- Sigles : sens et définition simple ---------- */
 const SIGLES = {
@@ -2370,6 +2751,13 @@ const SIGLES = {
 'BIC':["Bénéfices industriels et commerciaux","Bénéfices tirés d'une activité commerciale, industrielle ou artisanale."],
 'BNC':["Bénéfices non commerciaux","Bénéfices des professions libérales et activités non commerciales."]
 };
+Object.assign(SIGLES,{
+'IA':["Intelligence artificielle","Programmes capables de faire des tâches qui demandaient jusqu'ici l'intelligence humaine : comprendre ou rédiger un texte, reconnaître une image."],
+'LLM':["Large language model (grand modèle de langage)","Type d'IA entraînée sur d'énormes quantités de textes ; c'est le moteur des assistants conversationnels."],
+'OCR':["Optical character recognition (reconnaissance optique de caractères)","Technique qui lit le texte d'une image ou d'un document scanné, par exemple une facture."],
+'ARTCI':["Autorité de régulation des télécommunications/TIC de Côte d'Ivoire","Autorité chargée, entre autres, de la protection des données personnelles en Côte d'Ivoire."],
+'PCG':["Plan comptable général","Plan comptable utilisé en France, différent du SYSCOHADA : les IA les confondent souvent."]
+});
 const SIG_RE = new RegExp('(^|[^A-Za-zÀ-ÿ0-9/\\-])('+Object.keys(SIGLES).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[\/\-]/g,'\\$&')).join('|')+')(?![A-Za-zÀ-ÿ0-9])','g');
 /* ---------- Mise en tableau automatique (exemples, écritures, tableaux larges) ---------- */
 const AMT = /^(.*?)\s+(−?\d{1,3}(?:[   ]\d{3})*(?:,\d+)?)$/;
@@ -2616,9 +3004,10 @@ function nextQ(){
   clearInterval(Q.tid);
   const PR=Q.o.prac, r = PR ? 0.5*Q.score/Q.items.length + 0.5*PR.ok/PR.n : Q.score/Q.items.length, k=Q.key, base=k.split('-')[0];
   S.quizDone++; badge('premier');
+  const iaWas=iaOK();
   let record=false;
   const prev=S.best[k]||0;
-  if(MODULES.some(m=>m.id===base) || base==='exam'){ if(r>(S.best[k]||0)){ S.best[k]=r; record=true; } if(base==='exam' && r>(S.best.exam||0)) S.best.exam=r; }
+  if(MODULES.some(m=>m.id===base) || base==='exam' || base==='iaerreur' || base==='iaprompt'){ if(r>(S.best[k]||0)){ S.best[k]=r; record=true; } if(base==='exam' && r>(S.best.exam||0)) S.best.exam=r; }
   if(r===1 && Q.items.length>=4){ badge('sansfaute'); addXP(50); }
   if(base==='exam' && r>=.8) badge('examen');
   if(base==='exam'){ const nx=EXAMS.find(e=>e.lv===+k.split('-')[1]+1); if(nx && r>=.7 && prev<.7) toast(`Examen ${nx.n} débloqué !`); }
@@ -2627,8 +3016,9 @@ function nextQ(){
   if(k==='formes'){ S.cas.formes=1; }
   if(k==='creation'||k==='circul'){ S.cas[k]=1; }
   save(); checkCerts();
+  const iaNow = IA_OBLIGATOIRE && !iaWas && iaOK(); if(iaNow) toast('Bravo ! Tous les modules sont débloqués.');
   const msg = r>=.9?'Excellent, niveau expert !':r>=.7?'Très bien, encore un petit effort.':r>=.5?'C\'est un début : relis les fiches et retente.':'Reprends le cours tranquillement, puis réessaie.';
-  const again = base==='exam' ? 'exam()' : (k==='creation'||k==='circul') ? `go('cas','${k}')` : { defi:'defi()', erreurs:"go('reviser')", mission:"go('cas','mission')", formes:"go('cas','formes')"}[k] || `go('${base}','quiz')`;
+  const again = base==='exam' ? 'exam()' : (k==='creation'||k==='circul') ? `go('cas','${k}')` : { defi:'defi()', erreurs:"go('reviser')", mission:"go('cas','mission')", formes:"go('cas','formes')", iareflexe:"go('ia','atelier')", iaerreur:"go('ia','atelier')", iaprompt:"go('ia','atelier')"}[k] || `go('${base}','quiz')`;
   $(Q.el).innerHTML = `<div class="card" style="text-align:center">
     <p class="tl">${PR?'Note globale':'Ton score'}</p><div class="big">${PR?Math.round(r*20*10)/10+' / 20':Q.score+' / '+Q.items.length}</div>
     ${PR?`<p class="tl">Partie 1 (questions) : ${Q.score} / ${Q.items.length} · Partie 2 (pratique) : ${PR.ok} / ${PR.n} cases justes</p>`:''}
@@ -2636,6 +3026,7 @@ function nextQ(){
     ${Q.o.timed?`<p class="tl">Temps : ${chrono().replace('⏱ ','')}</p>`:''}
     ${record?'<p style="color:var(--gold);font-weight:600">Nouveau record !</p>':''}
     ${k==='defi'?`<p class="tl">${Q.score>=4?'Défi réussi !':'Il fallait au moins 4 bonnes réponses.'}</p>`:''}
+    ${iaNow?'<p style="color:var(--gold);font-weight:600">Module IA &amp; Finance validé : tous les modules sont débloqués !</p>':(IA_OBLIGATOIRE&&base==='ia'&&!iaOK()?`<p class="tl">Pour débloquer les autres modules : ${k!=='ia'?'fais l\'application complète (toutes les questions) avec au moins 70 %':r<.7?'il faut au moins 70 % à l\'application complète':'lis encore les fiches du cours que tu n\'as pas ouvertes'}.</p>`:'')}
     ${Object.keys(S.err).length?`<p class="tl">${Object.keys(S.err).length} question(s) dans ton carnet d'erreurs.</p>`:''}
     <div class="row" style="justify-content:center;margin-top:14px">
       <button class="btn" onclick="${again}">Recommencer</button>
@@ -2677,7 +3068,7 @@ function exam(){
   const pra = examCard('exam-ecr','📒',"Épreuve d'écritures","10 écritures tirées dans les ateliers Comptabilité et Paie",'10 écritures · chronométrée',"examEcrIntro()")
     + examCard('exam-reel','🎓','Examen en conditions réelles','Tous les modules et tous les niveaux, sans correction pendant l\'épreuve','40 questions · correction à la fin',"examReelIntro()",true);
   $('zone').innerHTML = `<h3 class="sec-t">Par niveau</h3><div class="grid">${lvl}</div>
-    <h3 class="sec-t">Par module</h3><p class="tl">Un examen par matière : comptabilité, finance, fiscalité, audit, contrôle de gestion, IFRS, droit, paie, trésorerie. Toujours ouverts. 20 questions et un cas pratique en tableau, 45 minutes, note sur 20, correction à la fin.</p><div class="card exlist">${met}</div>
+    <h3 class="sec-t">Par module</h3><p class="tl">Un examen par matière : comptabilité, finance, fiscalité, audit, contrôle de gestion, IFRS, droit, paie, trésorerie, IA & Finance. Toujours ouverts. 20 questions et un cas pratique en tableau (45 minutes ; pour IA & Finance, 20 questions en 30 minutes), note sur 20, correction à la fin.</p><div class="card exlist">${met}</div>
     <h3 class="sec-t">Épreuves pratiques</h3><div class="grid">${pra}</div>`;
 }
 const introCard = (ic, title, items, best, go1) => `<div class="card" style="text-align:center;max-width:560px;margin:0 auto">
@@ -2689,12 +3080,12 @@ const introCard = (ic, title, items, best, go1) => `<div class="card" style="tex
       <button class="btn sec" onclick="exam()">← Autres examens</button></div></div>`;
 const PRAT_MOD = {compta:['amort','rappro'], finance:['analyse','van'], fisc:['tva','impot'], audit:['auditaj'], cdg:['seuil','cout','ecarts'], ifrs:['ifrs16','ifrs15'], droit:['affect'], paie:['paie'], treso:['budget','rappro']};
 function examMetier(id){
-  const m=MODULES.find(x=>x.id===id), qs=QBYMOD[id];
-  $('zone').innerHTML = introCard(m.id, 'Examen '+m.short, [`<b>Partie 1 : 20 questions</b> du module ${m.name} (6 Débutant, 8 Intermédiaire, 6 Avancé)`, '<b>Partie 2 : un cas pratique</b> à résoudre dans un tableau', 'Note sur 20 : moitié questions, moitié cas pratique', '<b>45 minutes</b> pour les deux parties : au bout du temps, la copie est remise automatiquement', '<b>Pas de correction pendant l\'épreuve</b> : choisis ta réponse et passe à la suivante, ou mets la question de côté avec « Revoir plus tard »', 'La correction complète s\'affiche à la fin', `${qs.length} questions possibles : chaque examen est différent`], 'exam-'+id, `startExamMetier('${id}')`);
+  const m=MODULES.find(x=>x.id===id), qs=QBYMOD[id].filter(q=>id==='ia'||!q.ia);
+  $('zone').innerHTML = introCard(m.id, 'Examen '+m.short, [`<b>${(PRAT_MOD[id]||[]).length?'Partie 1 : ':''}20 questions</b> du module ${m.name} (6 Débutant, 8 Intermédiaire, 6 Avancé)`, ...((PRAT_MOD[id]||[]).length?['<b>Partie 2 : un cas pratique</b> à résoudre dans un tableau', 'Note sur 20 : moitié questions, moitié cas pratique', '<b>45 minutes</b> pour les deux parties : au bout du temps, la copie est remise automatiquement']:['Note sur 20', '<b>30 minutes</b> : au bout du temps, la copie est remise automatiquement']), '<b>Pas de correction pendant l\'épreuve</b> : choisis ta réponse et passe à la suivante, ou mets la question de côté avec « Revoir plus tard »', 'La correction complète s\'affiche à la fin', `${qs.length} questions possibles : chaque examen est différent`], 'exam-'+id, `startExamMetier('${id}')`);
   window.scrollTo(0,0);
 }
 function startExamMetier(id){
-  const qs=QBYMOD[id]; let pick=[];
+  const qs=QBYMOD[id].filter(q=>id==='ia'||!q.ia); let pick=[];
   [[1,6],[2,8],[3,6]].forEach(([l,n])=>{ pick=pick.concat(shuffle(qs.filter(q=>q.lv===l)).slice(0,n)); });
   if(pick.length<20) pick=pick.concat(shuffle(qs.filter(q=>!pick.includes(q))).slice(0,20-pick.length));
   const pool=PRAT_MOD[id]||[], pk=pool[Math.floor(Math.random()*pool.length)];
@@ -2706,7 +3097,7 @@ function examReelIntro(){
   window.scrollTo(0,0);
 }
 function startExamReel(){
-  const all=Object.values(BANK); let pick=[];
+  const all=Object.values(BANK).filter(q=>!q.ia); let pick=[];
   [[1,10],[2,18],[3,12]].forEach(([l,n])=>{ pick=pick.concat(shuffle(all.filter(q=>q.lv===l)).slice(0,n)); });
   startQuiz(pick,'exam-reel',{timed:true,showMod:true,final:true,exam:true,limit:60*60});
 }
@@ -2800,13 +3191,14 @@ function examIntro(lv){
   window.scrollTo(0,0);
 }
 function startExam(lv){
-  const e=EXAMS.find(x=>x.lv===lv), all=Object.values(BANK); let pick=[];
+  const e=EXAMS.find(x=>x.lv===lv), all=Object.values(BANK).filter(q=>!q.ia); let pick=[];
   e.mix.forEach(([l,n])=>{ pick=pick.concat(shuffle(all.filter(q=>q.lv===l)).slice(0,n)); });
   if(pick.length<e.tot){ const rest=shuffle(all.filter(q=>!pick.includes(q))); pick=pick.concat(rest.slice(0,e.tot-pick.length)); }
   startQuiz(pick,'exam-'+lv,{timed:true,showMod:true,exam:true,final:true,limit:e.tot*90});
 }
 function seeded(seed){ let a=0; for(const c of seed) a=(a*31+c.charCodeAt(0))>>>0; return ()=>{ a=(a+0x6D2B79F5)>>>0; let t=a; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
 function defi(){
+  if(iaLocked('defi')) return go('defi');
   cur='defi'; drawNav();
   const rnd=seeded(today()), all=Object.values(BANK).slice().sort((x,y)=>x.id<y.id?-1:1), pick=[];
   while(pick.length<5){ const q=all[Math.floor(rnd()*all.length)]; if(!pick.includes(q)) pick.push(q); }
@@ -3712,6 +4104,8 @@ function ansIfrs(btn,x){
 function stepInfo(s){
   if(s.t==='cours'){ const m=MODULES.find(x=>x.id===s.m); return {txt:`Lire tout le cours « ${m.short} »`, done:coursDone(s.m), act:`go('${s.m}','cours')`}; }
   if(s.t==='quiz'){ const m=MODULES.find(x=>x.id===s.m); return {txt:`Application « ${m.short} » : au moins ${s.min*100} % (meilleur : ${pct(s.m)} %)`, done:(S.best[s.m]||0)>=s.min, act:`go('${s.m}','quiz')`}; }
+  if(s.t==='iafiches'){ const lus=IA_FIRST.filter(m=>S.read[m+'0']).length; return {txt:`Lire les ${IA_FIRST.length} fiches « L'IA dans le métier » (${lus} / ${IA_FIRST.length})`, done:lus>=IA_FIRST.length, act:`go('${IA_FIRST.find(m=>!S.read[m+'0'])||IA_FIRST[0]}','cours')`}; }
+  if(s.t==='iaex'){ const b=Math.round((S.best[s.k]||0)*100), l={iaerreur:"Repère l'erreur de l'IA, série Tous", iaprompt:'Améliore ce prompt'}[s.k]; return {txt:`Exercices IA « ${l} » : au moins ${Math.round(s.min*100)} % (meilleur : ${b} %)`, done:(S.best[s.k]||0)>=s.min, act:`IA_AT.t='${s.k==='iaerreur'?'erreur':'prompt'}';IA_AT.m='all';go('ia','atelier')`}; }
   if(s.t==='ecr') return {txt:`Réussir ${s.n} écritures (${Math.min(S.ecr,s.n)} / ${s.n})`, done:S.ecr>=s.n, act:`go('compta','atelier')`};
   const c=CAS_LIST.find(x=>x.id===s.c); return {txt:`Cas pratique « ${c.name} »`, done:!!S.cas[s.c], act:`go('cas','${s.c}')`};
 }
@@ -3758,7 +4152,8 @@ const CARTES = [
  {id:'tresorier', n:'Trésorier(ère)', ic:'🏦', r:'r', d:'Cas Rapprochement bancaire + 70 % à l\'application Trésorerie', ok:()=>!!S.cas.rappro&&bst('treso')>=.7},
  {id:'paie', n:'Gestionnaire de paie', ic:'💼', r:'r', d:'Cas Paie + 70 % à l\'application Paie', ok:()=>!!S.cas.paie&&bst('paie')>=.7},
  {id:'juriste', n:'Juriste d\'affaires junior', ic:'📜', r:'r', d:'Cas Formes de sociétés + 70 % à l\'application Droit OHADA', ok:()=>!!S.cas.formes&&bst('droit')>=.7},
- {id:'daf', n:'Directeur(trice) administratif et financier', ic:'💎', r:'l', d:'Terminer les 5 parcours métiers', ok:()=>PARCOURS.every(p=>S.certs[p.id])}
+ {id:'augmente', n:'Analyste finance augmenté(e)', ic:'🤖', r:'e', p:'ia', d:'Terminer le parcours Finance augmentée par l\'IA', ok:()=>!!S.certs.ia},
+ {id:'daf', n:'Directeur(trice) administratif et financier', ic:'💎', r:'l', d:'Terminer les 5 parcours métiers', ok:()=>PARCOURS.filter(p=>p.id!=='ia').every(p=>S.certs[p.id])}
 ];
 function cardHTML(c){
   const got=S.cards[c.id];
